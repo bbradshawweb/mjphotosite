@@ -111,6 +111,17 @@ html, body, h1, h2, h3, h4, h5, h6, button, input, textarea {
 }
 
 
+.mj-hero-title {
+  font-size: clamp(1.25rem, 3.8vw, 3rem);
+  line-height: 1.25;
+  text-transform: uppercase;
+}
+
+.mj-hero-title span {
+  display: block;
+  font-size: 0.65em;
+}
+
 /* Mobile-only: give the hero overlay more space so text + button never clip */
 @media (max-width: 600px){
   .mj-hero-overlay{

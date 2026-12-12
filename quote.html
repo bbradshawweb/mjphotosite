@@ -1,9 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <title>Quotes | Mallory Jane Photography</title>
   <meta charset="UTF-8">
+  <title>Request an Orem Photography Quote | Mallory Jane Photography</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Request a quote for family photos, couples sessions, proposals, headshots, or events in Orem and nearby Utah County. Tell Mallory about your plans.">
+  <link rel="canonical" href="https://www.malloryjanephotography.com/quote.html">
 
   <!-- Favicons (use what you actually have right now) -->
   <link rel="icon" type="image/png" href="/assets/brand/favicon.png">
@@ -51,6 +53,7 @@
 </script>
 <!-- End Clarity Tag-->
 
+  <script defer src="quote-analytics.js"></script>
   <style>
     /* Keeps the embed nicely framed under your nav */
     .mj-quote-wrap{
@@ -65,17 +68,6 @@
       overflow: hidden;
     }
 
-    /* Overlay used only to detect the FIRST interaction (start event) */
-    .mj-iframe-start-overlay{
-      position: absolute;
-      inset: 0;
-      background: transparent;
-      cursor: pointer;
-    }
-
-    .mj-iframe-shell{
-      position: relative;
-    }
   </style>
 
 </head>
@@ -84,16 +76,16 @@
 
 <!-- Top nav -->
 <div class="w3-bar w3-card mj-topbar w3-padding w3-hide-small">
-  <a href="index.html" class="w3-bar-item w3-button w3-padding-small mj-brand">
+  <a href="/" class="w3-bar-item w3-button w3-padding-small mj-brand">
     <img src="assets/brand/logo.png" alt="Mallory Jane Photography" class="mj-logo">
     <span class="mj-brand-text">Mallory Jane Photography</span>
   </a>
 
   <div class="w3-right w3-hide-small">
-    <a href="index.html" class="w3-bar-item w3-button">Home</a>
+    <a href="/" class="w3-bar-item w3-button">Home</a>
     <a href="packages.html" class="w3-bar-item w3-button">Packages</a>
     <a href="book.html" class="w3-bar-item w3-button">Book</a>
-    <a href="quote.html" class="w3-bar-item w3-button mj-nav-active">Get A Quote</a>
+    <a href="quote.html" class="w3-bar-item w3-button mj-nav-active">Request a Quote</a>
   </div>
 </div>
 
@@ -104,7 +96,7 @@
   <!-- Brand line -->
   <div class="w3-center w3-padding-12">
     <div class="mj-brand" style="justify-content:center;">
-      <a href="index.html" class="w3-button mj-brand" style="background:transparent;">
+      <a href="/" class="w3-button mj-brand" style="background:transparent;">
         <img src="assets/brand/logo.png" alt="Mallory Jane Photography" class="mj-logo">
         <span class="mj-brand-text">Mallory Jane Photography</span>
       </a>
@@ -113,39 +105,29 @@
 
   <!-- Links -->
   <div class="w3-bar mj-mobile-links" style="background: rgba(0,0,0,0.08);">
-    <a href="index.html" class="w3-bar-item w3-button">Home</a>
+    <a href="/" class="w3-bar-item w3-button">Home</a>
     <a href="packages.html" class="w3-bar-item w3-button">Packages</a>
     <a href="book.html" class="w3-bar-item w3-button">Book</a>
-    <a href="quote.html" class="w3-bar-item w3-button mj-nav-active">Get A Quote</a>
+    <a href="quote.html" class="w3-bar-item w3-button mj-nav-active">Request a Quote</a>
   </div>
 </div>
 
 <!-- CONTENT -->
 <div class="mj-soft-blue">
   <div class="mj-quote-wrap">
-    <h2 class="w3-center mj-section-title">Request a Quote</h2>
+    <h1 class="w3-center mj-section-title">Request a Photography Quote</h1>
     <p class="w3-center w3-text-grey" style="max-width:780px;margin:0 auto 18px;">
-      Fill out the form below and I’ll reach out as soon as I can. If this is time-sensitive, feel free to email me directly.
+      Tell me what you’d like photographed, when you have in mind, and where around Orem or Utah County you’d like to meet. I’ll follow up to discuss your plans and pricing.
     </p>
 
+    <p class="w3-center">
+      <a id="mjQuoteFallback" href="https://forms.fillout.com/t/pUmsze72DCus">Open the quote form directly</a>
+    </p>
     <div class="w3-card w3-round w3-padding-large mj-quote-card">
-<div class="mj-iframe-shell">
-  <!-- Click/tap overlay to detect "started" once, then remove itself -->
-  <div id="mjStartOverlay" class="mj-iframe-start-overlay" aria-label="Start quote form"></div>
-
-  <!-- Fillout embed -->
-  <div
-    id="mjQuoteForm"
-    style="width:100%; height:950px;"
-    data-fillout-id="pUmsze72DCus"
-    data-fillout-embed-type="standard"
-    data-fillout-inherit-parameters
-    data-fillout-dynamic-resize>
-  </div>
-</div>
-
-<script src="https://server.fillout.com/embed/v1/"></script>
-
+      <div id="mjQuoteForm" style="width:100%; height:950px;"
+        data-fillout-id="pUmsze72DCus" data-fillout-embed-type="standard"
+        data-fillout-inherit-parameters data-fillout-dynamic-resize data-clarity-mask="true"></div>
+      <script defer src="https://server.fillout.com/embed/v1/"></script>
     </div>
   </div>
 </div>
@@ -173,74 +155,6 @@
   </div>
 </footer>
 
-<script>
-  (function () {
-    // ---- Meta Pixel custom events ----
-    function trackCustomSafe(eventName, params) {
-      try {
-        if (typeof fbq === "function") fbq("trackCustom", eventName, params || {});
-      } catch (e) {}
-    }
-
-    const overlay = document.getElementById("mjStartOverlay");
-    const iframe = document.getElementById("mjQuoteForm");
-
-    // Session guards
-    const startedKey = "mj_quote_started";
-    const endedKey   = "mj_quote_ended";
-    const startTimeKey = "mj_quote_started_at";
-
-    function markStarted() {
-      if (sessionStorage.getItem(startedKey)) return;
-
-      sessionStorage.setItem(startedKey, "1");
-      sessionStorage.setItem(startTimeKey, String(Date.now()));
-
-      trackCustomSafe("QuoteFormStarted", {
-        page: location.pathname
-      });
-
-      // Remove overlay so the user can interact with the form normally
-      if (overlay) overlay.style.display = "none";
-    }
-
-    // Fire "started" on first click/tap anywhere over the iframe
-    if (overlay) {
-      overlay.addEventListener("click", markStarted, { passive: true });
-      overlay.addEventListener("touchstart", markStarted, { passive: true });
-    }
-
-    // Best-effort "ended" detection:
-    // Google Form usually loads a new page *inside the iframe* after submission,
-    // which triggers iframe.onload again. We treat the first load AFTER started as "ended".
-    if (iframe) {
-      let firstLoadSeen = false;
-
-      iframe.addEventListener("load", function () {
-        // Ignore the very first load (page render)
-        if (!firstLoadSeen) {
-          firstLoadSeen = true;
-          return;
-        }
-
-        // Only consider "ended" if the user actually started the form
-        if (!sessionStorage.getItem(startedKey)) return;
-        if (sessionStorage.getItem(endedKey)) return;
-
-        const startedAt = Number(sessionStorage.getItem(startTimeKey) || "0");
-        const elapsed = Date.now() - startedAt;
-
-        // Guard against accidental reloads: require at least 8 seconds after start
-        if (elapsed < 8000) return;
-
-        sessionStorage.setItem(endedKey, "1");
-        trackCustomSafe("QuoteFormEnded", {
-          page: location.pathname
-        });
-      });
-    }
-  })();
-</script>
 
 </body>
 </html>
