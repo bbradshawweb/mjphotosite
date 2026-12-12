@@ -1,15 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <title>Confirmed | Mallory Jane Photography</title>
   <meta charset="UTF-8">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&amp;family=Montserrat:wght@400;500;600;700&amp;display=swap">
+  <title>Confirmed | Mallory Jane Photography</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
 
   <link rel="icon" type="image/png" href="assets/brand/favicon.png">
-  <link rel="stylesheet" href="https://www.w3schools.com/w3css/5/w3.css">
-  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="/site.css?v=design3">
 
    <!-- META PIXEL FOR TRACKING AND INTEGRATION-->
 <script>
@@ -24,9 +26,6 @@ s.parentNode.insertBefore(t,s)}(window, document,'script',
 fbq('init', '1623673111916243');
 fbq('track', 'PageView');
 </script>
-<noscript><img height="1" width="1" style="display:none"
-src="https://www.facebook.com/tr?id=1623673111916243&ev=PageView&noscript=1"
-/></noscript>
 <!-- End Meta Pixel Code -->
 
   <!-- Google tag (gtag.js) -->
@@ -49,102 +48,82 @@ src="https://www.facebook.com/tr?id=1623673111916243&ev=PageView&noscript=1"
     })(window, document, "clarity", "script", "v2j2y1gyrb");
 </script>
 <!-- End Clarity Tag-->
-  
+
 </head>
 <body>
-
-<!-- Top nav -->
-<div class="w3-bar w3-card mj-topbar w3-padding w3-hide-small">
-  <a href="index.html" class="w3-bar-item w3-button w3-padding-small mj-brand">
-    <img src="assets/brand/logo.png" alt="Mallory Jane Photography" class="mj-logo">
-    <span class="mj-brand-text">Mallory Jane Photography</span>
-  </a>
-
-  <div class="w3-right w3-hide-small">
-    <a href="index.html" class="w3-bar-item w3-button">Home</a>
-    <a href="packages.html" class="w3-bar-item w3-button">Packages</a>
-    <a href="book.html" class="w3-bar-item w3-button">Book</a>
-    <a href="quote.html" class="w3-bar-item w3-button">Get A Quote</a>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1623673111916243&ev=PageView&noscript=1"
+/></noscript>
+<a class="mj-skip" href="#main">Skip to content</a>
+<header class="mj-header">
+  <div class="mj-shell mj-header-inner">
+    <a class="mj-wordmark" href="/" aria-label="Mallory Jane Photography home">
+      <img class="mj-brand-logo" src="assets/brand/logo.png" alt="" width="56" height="56">
+      <div class="mj-brand-name"><span>Mallory Jane</span><small>Photography</small></div>
+    </a>
+    <nav class="mj-nav" aria-label="Main navigation">
+      <a href="/">Home</a>
+      <a href="packages.html">Packages</a>
+      <a href="book.html">Book</a>
+      <a href="quote.html" class="mj-nav-quote">Request a Quote</a>
+    </nav>
   </div>
-</div>
+</header>
 
-
-<!-- Mobile nav -->
-<div class="w3-card mj-topbar w3-hide-medium w3-hide-large">
-
-  <!-- Brand line -->
-  <div class="w3-center w3-padding-12">
-    <div class="mj-brand" style="justify-content:center;">
-      <a href="index.html" class="w3-button mj-brand" style="background:transparent;">
-        <img src="assets/brand/logo.png" alt="Mallory Jane Photography" class="mj-logo">
-        <span class="mj-brand-text">Mallory Jane Photography</span>
-      </a>
-    </div>
-  </div>
-
-  <!-- Links -->
-  <div class="w3-bar mj-mobile-links" style="background: rgba(0,0,0,0.08);">
-    <a href="index.html" class="w3-bar-item w3-button">Home</a>
-    <a href="packages.html" class="w3-bar-item w3-button">Packages</a>
-    <a href="book.html" class="w3-bar-item w3-button">Book</a>
-    <a href="quote.html" class="w3-bar-item w3-button">Get A Quote</a>
-  </div>
-</div>
-
-<div class="w3-content w3-padding-large w3-margin-top" style="max-width:900px">
-  <div class="w3-card w3-round w3-padding-large">
-    <h2 class="w3-center mj-section-title">You’re Booked 🎉</h2>
-    <p class="w3-center w3-text-grey">
+<main id="main" class="mj-page mj-shell mj-confirmation">
+  <div class="mj-surface mj-confirmation-card">
+    <h1 class="mj-confirmation-intro">You’re booked</h1>
+    <p class="mj-confirmation-intro">
       A confirmation email should arrive shortly with your exact time/location details.
       If you don’t see it, check spam/junk.
     </p>
 
     <hr>
 
-    <h3 class="mj-section-title">Booking details</h3>
+    <h2>Booking details</h2>
 
-    <div class="w3-responsive">
-      <table class="w3-table w3-bordered">
+    <div>
+      <table class="mj-booking-details">
         <tr>
-          <td><b>Package</b></td>
+          <th scope="row">Package</th>
           <td id="detail-package">—</td>
         </tr>
         <tr>
-          <td><b>Name</b></td>
+          <th scope="row">Name</th>
           <td id="detail-name">—</td>
         </tr>
         <tr>
-          <td><b>Email</b></td>
+          <th scope="row">Email</th>
           <td id="detail-email">—</td>
         </tr>
         <tr>
-          <td><b>Date / Time</b></td>
+          <th scope="row">Date / Time</th>
           <td id="detail-datetime">—</td>
         </tr>
         <tr>
-          <td><b>Timezone</b></td>
+          <th scope="row">Timezone</th>
           <td id="detail-timezone">—</td>
         </tr>
       </table>
     </div>
 
-    <p class="w3-text-grey w3-small w3-margin-top" id="detail-note"></p>
+    <p class="mj-small-note" id="detail-note"></p>
 
     <!-- PAYMENT INFO SECTION -->
-    <div class="w3-light-grey w3-round w3-padding w3-margin-top">
-      <h3 class="mj-section-title">Payment</h3>
+    <div class="mj-payment">
+      <h2>Payment</h2>
 
-      <p id="payment-copy" class="w3-large" style="margin-top:0;"></p>
+      <p id="payment-copy"></p>
 
-      <div class="w3-row-padding w3-margin-top">
-        <div class="w3-col m6 s12 w3-center w3-margin-bottom">
+      <div class="mj-payment-options">
+        <div class="mj-payment-code">
           <a href="https://venmo.com/u/malbradshaw08" target="_blank" rel="noopener" aria-label="Pay on Venmo">
-            <img src="assets/brand/MalVenmo.png" alt="Venmo QR Code" class="w3-image w3-round" style="max-width:320px;">
+            <img src="assets/brand/MalVenmo.png" alt="Venmo QR code">
           </a>
-          <p class="w3-small w3-text-grey" style="margin-top:8px;">Tap the QR code to open Venmo</p>
+          <p class="mj-small-note" style="margin-top:8px;">Tap the QR code to open Venmo</p>
         </div>
 
-        <div class="w3-col m6 s12">
+        <div >
           <p><b>Venmo link:</b></p>
           <p>
             <a href="https://venmo.com/u/malbradshaw08" target="_blank" rel="noopener">
@@ -152,34 +131,38 @@ src="https://www.facebook.com/tr?id=1623673111916243&ev=PageView&noscript=1"
             </a>
           </p>
 
-          <div class="w3-margin-top">
-            <a class="w3-button w3-dark-grey w3-round" href="https://venmo.com/u/malbradshaw08" target="_blank" rel="noopener">
+          <div >
+            <a class="mj-button" href="https://venmo.com/u/malbradshaw08" target="_blank" rel="noopener">
               Pay on Venmo
             </a>
           </div>
 
-          <p class="w3-text-grey w3-small w3-margin-top">
+          <p class="mj-small-note">
             If you prefer another payment method, just reply to my email/text and we’ll make it easy.
           </p>
         </div>
       </div>
     </div>
 
-    <div class="w3-center w3-margin-top">
-      <a href="packages.html" class="w3-button w3-light-grey w3-round w3-margin-right">View Packages</a>
-      <a href="index.html" class="w3-button w3-dark-grey w3-round">Back Home</a>
+    <div class="mj-actions">
+      <a href="packages.html" class="mj-button mj-button-outline">View Packages</a>
+      <a href="/" class="mj-button">Back Home</a>
     </div>
   </div>
-</div>
+</main>
 
 <!-- CONTACT FOOTER -->
-<footer class="w3-container w3-dark-grey w3-center w3-padding-32 mj-footer">
-  <h3 class="mj-section-title">Contact Me</h3>
-  <p>
-    <a class="w3-text-white" href="mailto:mal.jane.photography@gmail.com">mal.jane.photography@gmail.com</a>
-  </p>
-
-  <div class="mj-social">
+<footer class="mj-footer">
+  <div class="mj-shell mj-footer-inner">
+    <div><a class="mj-wordmark" href="/"><span>Mallory Jane</span><small>Photography</small></a></div>
+    <nav aria-label="Footer navigation">
+      <a href="packages.html">Packages</a>
+      <a href="book.html">Book</a>
+      <a href="quote.html">Request a Quote</a>
+    </nav>
+    <div class="mj-footer-contact">
+      <a href="mailto:mal.jane.photography@gmail.com">mal.jane.photography@gmail.com</a>
+      <div class="mj-social">
     <a href="https://www.facebook.com/profile.php?id=61570271263678" target="_blank" rel="noopener" aria-label="Facebook">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M22 12a10 10 0 1 0-11.5 9.9v-7H8v-3h2.5V9.5A3.5 3.5 0 0 1 14.2 6h2.3v3h-2.3c-.7 0-1.2.6-1.2 1.3V12H17l-.5 3h-3v7A10 10 0 0 0 22 12z"/>
@@ -191,6 +174,8 @@ src="https://www.facebook.com/tr?id=1623673111916243&ev=PageView&noscript=1"
         <path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm10 2H7a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3zm-5 4.5A5.5 5.5 0 1 1 6.5 12 5.5 5.5 0 0 1 12 8.5zm0 2A3.5 3.5 0 1 0 15.5 12 3.5 3.5 0 0 0 12 10.5zM18 6.8a1.2 1.2 0 1 1-1.2 1.2A1.2 1.2 0 0 1 18 6.8z"/>
       </svg>
     </a>
+  </div>
+    </div>
   </div>
 </footer>
 
@@ -278,8 +263,8 @@ src="https://www.facebook.com/tr?id=1623673111916243&ev=PageView&noscript=1"
     return null;
   }
 
-  const resolvedKey = pkgKey || inferKeyFromLabel(pkg);
-  const price = resolvedKey ? PRICE_BY_KEY[resolvedKey] : null;
+  const resolvedKey = pkgFromQuery ? inferKeyFromLabel(pkgFromQuery) : (pkgKey || inferKeyFromLabel(pkg));
+  const price = Object.hasOwn(PRICE_BY_KEY, resolvedKey) ? PRICE_BY_KEY[resolvedKey] : null;
 
   function money(n) {
     return typeof n === "number" ? `$${n.toFixed(0)}` : "";
@@ -326,8 +311,8 @@ src="https://www.facebook.com/tr?id=1623673111916243&ev=PageView&noscript=1"
     }
 
     // Pull your package label/price from your existing logic if you already store it
-    const pkgLabel = (localStorage.getItem("mj_selected_package_label") || "").trim();
-    const pkgKey = (localStorage.getItem("mj_selected_package_key") || "").trim();
+    const pkgLabel = pkg;
+    const pkgKey = resolvedKey;
 
     const PRICE_BY_KEY = {
       carnation: 150,
@@ -350,6 +335,6 @@ src="https://www.facebook.com/tr?id=1623673111916243&ev=PageView&noscript=1"
   })();
 </script>
 
-  
+
 </body>
 </html>

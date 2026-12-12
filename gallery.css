@@ -1,11 +1,11 @@
 :root {
   color-scheme:light;
-  --ink:#343c40;
-  --muted:#687374;
-  --paper:#faf9f5;
-  --sage:#dfe6de;
-  --line:#dedfd8;
-  --dark:#465b50;
+  --ink:#2e2228;
+  --muted:#66565e;
+  --paper:#faf7f1;
+  --sage:#f2e7e9;
+  --line:#e5d8d9;
+  --dark:#542d46;
 }
 
 * {
@@ -28,7 +28,7 @@ button,a {
 button,.save-link {
   font:inherit;
   cursor:pointer;
-  border:1px solid #b5bdb4;
+  border:1px solid #b7a1af;
   background:transparent;
   color:var(--ink);
   border-radius:4px;
@@ -52,7 +52,7 @@ button.primary,.save-link {
 }
 
 button:focus-visible,a:focus-visible {
-  outline:3px solid #947148;
+  outline:3px solid #a85575;
   outline-offset:4px;
 }
 
@@ -444,7 +444,7 @@ body:has(dialog[open]) {
 
 .download-panel {
   border: 1px solid var(--line);
-  background: #eef0e9;
+  background: var(--sage);
   padding: 18px 20px;
   margin: 0 0 24px;
   border-radius: 4px;
