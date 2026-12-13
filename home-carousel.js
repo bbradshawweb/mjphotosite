@@ -2,52 +2,42 @@
 
 (() => {
   const slides = [...document.querySelectorAll('.mj-slide')];
-  const toggle = document.querySelector('.mj-carousel-toggle');
+  if (slides.length < 2) return;
+
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   let current = 0;
-  let playing = !motion.matches;
   let timer;
-  let pendingImage;
+  let sequence = 0;
 
   function schedule() {
     clearTimeout(timer);
-    if (playing && !document.hidden) timer = setTimeout(advance, 4800);
+    const request = ++sequence;
+    if (!motion.matches && !document.hidden) {
+      timer = setTimeout(() => advance(request), 4800);
+    }
   }
 
-  function advance() {
+  async function advance(request) {
     const next = (current + 1) % slides.length;
     const img = slides[next].querySelector('img');
-    pendingImage = img;
     if (img.dataset.src) {
       img.loading = 'eager';
       img.src = img.dataset.src;
-      delete img.dataset.src;
     }
-    img.decode().then(() => {
-      if (img !== pendingImage || !playing || document.hidden) return;
-      slides[current].classList.remove('active');
-      slides[next].classList.add('active');
-      current = next;
-      schedule();
-    }).catch(() => {
-      if (img === pendingImage) setPlaying(false);
-    });
-  }
-
-  function setPlaying(value) {
-    pendingImage = null;
-    playing = value;
-    toggle.textContent = playing ? 'Pause slideshow' : 'Play slideshow';
+    try {
+      await img.decode();
+    } catch {
+      return;
+    }
+    if (request !== sequence || motion.matches || document.hidden) return;
+    delete img.dataset.src;
+    slides[current].classList.remove('active');
+    slides[next].classList.add('active');
+    current = next;
     schedule();
   }
 
-  if (slides.length < 2 || !toggle) return;
-  toggle.hidden = false;
-  toggle.addEventListener('click', () => setPlaying(!playing));
-  motion.addEventListener('change', event => setPlaying(!event.matches));
-  document.addEventListener('visibilitychange', () => {
-    pendingImage = null;
-    schedule();
-  });
-  setPlaying(playing);
+  motion.addEventListener('change', schedule);
+  document.addEventListener('visibilitychange', schedule);
+  schedule();
 })();

@@ -81,8 +81,6 @@ a:focus-visible, button:focus-visible { outline: 3px solid #a85575; outline-offs
 }
 .mj-hero .mj-button { margin-top: 25px; color: var(--mj-plum-dark); background: var(--mj-white); border-color: var(--mj-white); }
 .mj-hero .mj-button:hover { background: var(--mj-rose); border-color: var(--mj-rose); }
-.mj-carousel-toggle { position: absolute; bottom: 18px; right: max(18px, calc((100% - 1200px) / 2)); color: #fff; background: #271e28e0; border: 1px solid #ffffff75; border-radius: 6px; padding: .55rem .75rem; min-height: 42px; font-size: .73rem; cursor: pointer; }
-.mj-carousel-toggle:hover { background: #241a25; }
 .mj-hero :focus-visible, .mj-footer :focus-visible { outline-color: #f3d5e0; }
 
 .mj-service-area {
