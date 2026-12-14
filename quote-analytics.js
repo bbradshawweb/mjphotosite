@@ -2,7 +2,28 @@
 
 (() => {
   const embed = document.getElementById('mjQuoteForm');
+  const fallback = document.getElementById('mjQuoteFallback');
+  if (!embed || !fallback) return;
+
   const seen = new Set();
+  let started = false;
+
+  function trackStart(method) {
+    if (started) return;
+    started = true;
+    const campaign = window.mjCampaignTags;
+    window.gtag?.('event', 'quote_started', {...campaign, form_name: 'quote', quote_method: method});
+    window.clarity?.('event', 'quote_started');
+    window.fbq?.('trackCustom', 'QuoteFormStarted', {...campaign, page: window.location.pathname, quote_method: method});
+  }
+
+  // The form runs in a cross-origin iframe. Detect focus entering it without reading answers.
+  window.addEventListener('blur', () => {
+    setTimeout(() => {
+      const frame = embed.querySelector('iframe[src]');
+      if (!document.hidden && frame && document.activeElement === frame) trackStart('embedded');
+    }, 0);
+  });
 
   // Fillout emits form_submit after a successful submission. Accept it only
   // from this form's iframe, using the same embed ID check as the Fillout SDK.
@@ -20,15 +41,17 @@
     if (typeof id !== 'string' || !id || seen.has(id)) return;
     seen.add(id);
 
-    // Forward only event names and a fixed label. Answers and submission IDs
-    // stay with Fillout. The first-party page retains the visitor's GA session.
-    window.gtag?.('event', 'generate_lead', {form_name: 'quote'});
+    trackStart('embedded');
+    const campaign = window.mjCampaignTags;
+    // Answers and submission IDs stay with Fillout.
+    window.gtag?.('event', 'generate_lead', {...campaign, form_name: 'quote'});
     window.clarity?.('event', 'quote_submitted');
-    window.fbq?.('trackCustom', 'QuoteFormEnded', {page: window.location.pathname});
+    window.fbq?.('trackCustom', 'QuoteFormEnded', {...campaign, page: window.location.pathname});
   });
 
-  document.getElementById('mjQuoteFallback').addEventListener('click', () => {
-    window.gtag?.('event', 'quote_form_external_click', {form_name: 'quote'});
+  fallback.addEventListener('click', () => {
+    trackStart('external');
+    window.gtag?.('event', 'quote_form_external_click', {...window.mjCampaignTags, form_name: 'quote'});
     window.clarity?.('event', 'quote_form_external_click');
   });
 })();
