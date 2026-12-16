@@ -5,6 +5,11 @@
   const fallback = document.getElementById('mjQuoteFallback');
   if (!embed || !fallback) return;
 
+  // Native mode removes the legacy embed before this deferred script runs.
+  const sdk = document.createElement('script');
+  sdk.src = 'https://server.fillout.com/embed/v1/';
+  document.head.append(sdk);
+
   const seen = new Set();
   let started = false;
 

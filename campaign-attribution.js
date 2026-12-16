@@ -28,6 +28,16 @@
     // Links still carry landing-page tags when browser storage is unavailable.
   }
 
+  // Record a path only. Never store query strings, gallery secrets or referrers here.
+  const landingKey = 'mj_quote_landing';
+  const path = window.location.pathname;
+  window.mjLandingPage = sitePages.has(path) ? path : '/';
+  try {
+    const previous = sessionStorage.getItem(landingKey);
+    if (sitePages.has(previous)) window.mjLandingPage = previous;
+    else sessionStorage.setItem(landingKey, window.mjLandingPage);
+  } catch {}
+
   const embed = document.getElementById('mjQuoteForm');
   if (!Object.keys(tags).length) return;
 
@@ -37,6 +47,8 @@
     }
     return url.href;
   }
+
+  window.mjTaggedLink = href => addTags(new URL(href, window.location.href));
 
   for (const link of document.querySelectorAll('a[href]')) {
     const href = link.getAttribute('href');
