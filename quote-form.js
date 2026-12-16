@@ -342,7 +342,7 @@
     template.innerHTML=`<aside hidden id="prompt" aria-label="Photography quote">
     <img src="assets/portfolio/web/portfolio-9.jpg" alt="">
     <div><h2>One all-inclusive quote</h2><p>Your session, edited photos, and a private online gallery you can share.</p></div>
-    <button class="invite" aria-haspopup="dialog" aria-controls="quote-panel">Get a quote <span aria-hidden="true">→</span></button>
+    <button class="invite" aria-haspopup="dialog" aria-controls="quote-panel">Start my quote <span aria-hidden="true">→</span></button>
     <button id="dismiss" aria-label="Dismiss quote banner">×</button>
   </aside>
   <dialog id="quote-panel" aria-label="Request a photography quote"></dialog>`;
