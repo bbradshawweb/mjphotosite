@@ -47,8 +47,8 @@
   }
 
   const sessions = [
+    {name:'Couples', packageName:'Orchid', subtitle:'Engagements & proposals', image:'orchid', position:'50% 34%'},
     {name:'Family', image:'peony', position:'50% 39%'},
-    {name:'Couples', image:'carnation', position:'50% 22%'},
     {name:'Headshots', image:'headshots', position:'50% 24%'},
     {name:'School dance', image:'dance', position:'50% 42%'},
     {name:'Wedding', image:'portfolio-5', position:'50% 38%'},
@@ -56,13 +56,13 @@
     {name:'Something else', image:'portfolio-7', position:'50% 48%'}
   ];
   const packages = [
-    {name:'Carnation', price:'$150', description:'30 minutes · 12+ edited photos', image:'portfolio-1-mobile', position:'50% 38%'},
-    {name:'Peony', price:'$200', description:'45 minutes · 20+ edited photos', image:'peony', position:'50% 36%'},
-    {name:'Iris', price:'$250', description:'60 minutes · 28+ edited photos', image:'iris', position:'50% 56%'},
-    {name:'Lily', price:'$350', description:'90 minutes · 40+ edited photos', image:'portfolio-9', position:'79% 42%'},
-    {name:'Orchid', price:'$575', description:'Up to 90 minutes · 45+ edited photos'},
-    {name:'Headshots', price:'$150', description:'30 minutes · 12+ edited photos'},
-    {name:'Dance & special events', price:'By quote', description:'90 minutes by default'}
+    {name:'Orchid', price:'$200', starting:true, description:'Couples, engagements & proposals · Flexible timing · 20+ edited photos'},
+    {name:'Carnation', price:'$150', description:'Quick portraits · 30 minutes · 12+ edited photos'},
+    {name:'Peony', price:'$200', description:'Classic family portraits · 45 minutes · 25+ edited photos'},
+    {name:'Iris', price:'$250', description:'Individual & group portraits · 60 minutes · 35+ edited photos'},
+    {name:'Lily', price:'$350', description:'Extended families · 90 minutes · 50+ edited photos'},
+    {name:'Headshots', price:'$150', description:'Up to 2 outfits · 30 minutes · 15+ edited photos'},
+    {name:'Dances & special events', description:'School dances, weddings & celebrations'}
   ];
   const arrow = '<span class="arrow" aria-hidden="true">→</span>';
   const blank = () => ({step:1,session:'',method:'Email',location:'Help me choose'});
@@ -85,7 +85,11 @@
   }
   function gallery() {
     const cards = sessions.slice(0,6).map((item,i)=>`
-      <button class="tile" data-session="${i}">${cover(item)}${item.name}${arrow}</button>`).join('');
+      <button class="tile" data-session="${i}">
+        ${cover(item)}
+        ${item.packageName ? `<span class="package-name">${item.packageName}</span>` : ''}
+        <span>${item.name}${item.subtitle ? `<small>${item.subtitle}</small>` : ''}</span>${arrow}
+      </button>`).join('');
     return `<section class="gallery">
       ${progress(1)}
       <div class="intro"><h1>What are we <em>photographing?</em></h1>
@@ -98,8 +102,11 @@
     return `<section class="rates">
       <button class="back" data-rates>← Back to your quote</button>
       <h1>Session pricing</h1>
-      ${packages.map(item=>`<div class="rate"><div><strong>${item.name}</strong><small>${item.description}</small></div><strong>${item.price}</strong></div>`).join('')}
-      <p>For weddings and custom sessions, tell me what you have in mind and I’ll put together a quote.</p>
+      ${packages.map(item=>`<div class="rate">
+        <div><strong>${item.name}</strong><small>${item.description}</small></div>
+        <strong>${item.starting ? '<span>Starting at</span> ' : ''}${item.price || 'By quote'}</strong>
+      </div>`).join('')}
+      <p>Orchid pricing depends on group size, location, session length and planning. I’ll confirm your total before you book.</p>
     </section>`;
   }
   function dropdown(label,key,options,placeholder='') {
@@ -119,11 +126,12 @@
     return '<label>Group size <span>Optional</span><input name="people" type="number" min="1" max="9999" inputmode="numeric" placeholder="How many?"></label>';
   }
   function extraInfo() {
-    const prompt = state.session==='Wedding'?'Venue, timing or moments you’d love to capture': 'Ideas, deadlines or other details';
+    const prompt = state.session==='Wedding'?'Venue, timing or moments you’d love to capture':
+      state.session==='Couples'?'Engagement, surprise proposal or other plans':'Ideas, deadlines or other details';
     return `<label>Anything else? <span>Optional</span><textarea name="notes" maxlength="2500" rows="2" placeholder="${prompt}"></textarea></label>`;
   }
   function details() {
-    const showPeople = ['Family','School dance','Just for fun','Something else'].includes(state.session);
+    const showPeople = ['Couples','Family','School dance','Just for fun','Something else'].includes(state.session);
     const timingRow = showPeople ? `<div class="twins">${timing()}${groupSize()}</div>` : timing();
     return `${timingRow}${locationFields()}<label>ZIP code <span>Optional</span><input name="zip" inputmode="numeric" pattern="[0-9]{5}(-[0-9]{4})?" maxlength="10" autocomplete="postal-code"></label>${extraInfo()}`;
   }
@@ -148,12 +156,18 @@
     if (step===1) return gallery();
     const info = step===2;
     const selected = session();
+    const hint = selected.name==='Couples'
+      ? 'Orchid sessions for couples, engagements and proposals start at $200 for 20+ edited photos. Your quote depends on group size, location, session length and planning.'
+      : 'It’s fine if you’re still figuring out the details.';
     return `<section class="builder">
-      <figure class="portrait">${cover(selected)}<figcaption><h2>${selected.name}</h2></figcaption></figure>
+      <figure class="portrait">${cover(selected)}<figcaption>
+        <h2>${selected.packageName || selected.name}</h2>
+        ${selected.subtitle ? `<p>${selected.name}, engagements &amp; proposals</p>` : ''}
+      </figcaption></figure>
       <section class="fields">
         ${progress(step)}
         <h1>${info?'Tell me about your plans':'Where can I send your quote?'}</h1>
-        ${info?'<p>It’s fine if you’re still figuring out the details.</p>':''}
+        ${info?`<p>${hint}</p>`:''}
         <form method="post" data-clarity-mask="true">${info?details():contact()}${actions(true,info)}</form>
       </section>
     </section>`;
@@ -206,6 +220,12 @@
       title.focus({preventScroll:true});
     }
   }
+  function startSession() {
+    if (started) return;
+    started=true;
+    track('quote_started');
+    track('quote_session_selected');
+  }
   pane.addEventListener('click',event=>{
     const button=event.target.closest('button');
     if(pending || !button || (button.type==='submit' && button.form)) return;
@@ -214,12 +234,12 @@
     if('reset' in command) {state=blank();ratesOpen=false;lastRequest=null;started=false;}
     else if('rates' in command) ratesOpen=!ratesOpen;
     else if ('session' in command) {
-      if (!started) { track('quote_started'); started=true; }
       const chosen=sessions[command.session].name;
       if (chosen!==state.session) state.people='';
       state.session=chosen;
       state.step=2;
-      track('quote_session_selected');
+      if (started) track('quote_session_selected');
+      else startSession();
     }
     else if('back' in command) state.step--;
     else return;
@@ -228,6 +248,7 @@
   pane.addEventListener('input',event=>{
     const field=event.target;
     if(!field.name || pending) return;
+    if(state.step===2) startSession();
     state[field.name]=field.value;
     field.setCustomValidity('');
     if(field.name==='method'||field.name==='location') syncFields(pane);
@@ -304,6 +325,7 @@
     const form=event.target;
     for (const [key,value] of new FormData(form)) state[key]=value;
     if (state.step===2) {
+      startSession();
       track('quote_details_completed');
       state.step=3;
       render();
@@ -400,6 +422,11 @@
   if (insideBanner) {
     if (!visit().dismissed) setupBanner();
   } else {
+    // A direct Orchid link preselects Couples. Wait for interaction before tracking a start.
+    if (location.hash==='#couples') {
+      state.session='Couples';
+      state.step=2;
+    }
     render(false);
     const main=document.getElementById('main');
     main.className='mj-native-quote';

@@ -245,7 +245,8 @@ src="https://www.facebook.com/tr?id=1623673111916243&ev=PageView&noscript=1"
     "peony": 200,
     "iris": 250,
     "lily": 350,
-    "orchid": 575,
+    "proposal": 575,
+    "orchid": 575, // Legacy scheduled Orchid bookings predate the quote-only portrait offer.
     "headshots": 150,
     "special-event": null
   };
@@ -258,7 +259,8 @@ src="https://www.facebook.com/tr?id=1623673111916243&ev=PageView&noscript=1"
     if (s.includes("peony")) return "peony";
     if (s.includes("iris")) return "iris";
     if (s.includes("lily")) return "lily";
-    if (s.includes("orchid")) return "orchid";
+    if (s.includes("proposal")) return "proposal";
+    if (s.includes("orchid package") || s.trim() === "orchid") return "orchid";
     if (s.includes("headshot")) return "headshots";
     if (s.includes("special") || s.includes("dance") || s.includes("event")) return "special-event";
     return null;
@@ -314,18 +316,7 @@ src="https://www.facebook.com/tr?id=1623673111916243&ev=PageView&noscript=1"
     // Pull your package label/price from your existing logic if you already store it
     const pkgLabel = pkg;
     const pkgKey = resolvedKey;
-
-    const PRICE_BY_KEY = {
-      carnation: 150,
-      peony: 200,
-      iris: 250,
-      lily: 350,
-      orchid: 575,
-      headshots: 150,
-      "special-event": 0
-    };
-
-    const value = (pkgKey && PRICE_BY_KEY[pkgKey] != null) ? PRICE_BY_KEY[pkgKey] : 0;
+    const value = price ?? 0;
 
     fbq("track", "Schedule", {
       content_name: pkgLabel || pkgKey || "Booking",

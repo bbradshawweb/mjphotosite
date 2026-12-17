@@ -103,14 +103,23 @@ a:focus-visible, button:focus-visible { outline: 3px solid #a85575; outline-offs
 .mj-session-card { display: flex; flex-direction: column; overflow: hidden; background: var(--mj-white); border: 1px solid var(--mj-line); border-radius: 13px; }
 .mj-session-card > img { width: 100%; aspect-ratio: 5 / 3; object-fit: cover; }
 .mj-session-card > .mj-photo-carnation { object-position: center 24%; }
-.mj-session-card > .mj-photo-iris { object-position: center 40%; }
+.mj-session-card > .mj-photo-lily { object-position: center 40%; }
 .mj-session-card > .mj-photo-orchid { object-position: center 34%; }
 .mj-session-card > .mj-photo-headshots { object-position: center 27%; }
 .mj-session-copy { flex: 1; display: flex; flex-direction: column; align-items: start; padding: clamp(17px, 2.25vw, 28px); }
 .mj-session-copy h2 { font-size: clamp(1.6rem, 2.5vw, 2.35rem); }
-.mj-session-copy .mj-price { margin: .34em 0 .65em; font-weight: 700; color: var(--mj-plum); }
-.mj-session-details { font-size: .83rem; font-weight: 600; }
+.mj-session-copy .mj-session-subtitle { margin: .4rem 0 .8rem; font: italic 1.07rem/1.35 var(--mj-serif); color: var(--mj-plum); }
+.mj-session-copy .mj-price { margin: 0 0 .35em; font-weight: 700; font-size: 1.12rem; color: var(--mj-plum); }
+.mj-session-details { font-size: .83rem; font-weight: 600; line-height: 1.55; text-wrap: pretty; }
 .mj-session-copy .mj-button { margin-top: auto; }
+.mj-featured { position: relative; border-color: var(--mj-plum); box-shadow: 0 8px 22px #542d4612; }
+.mj-session-badge { position: absolute; top: 14px; left: 14px; background: var(--mj-plum); color: white; font-size: .75rem; font-weight: 600; padding: .32rem .8rem; border-radius: 99px; }
+.mj-event-card { grid-column: 1 / -1; }
+@media (min-width: 621px) {
+  .mj-session-card:not(.mj-event-card) .mj-session-subtitle { min-height: 2.7em; text-wrap: balance; }
+  .mj-event-card { display: grid; grid-template-columns: 2fr 3fr; }
+  .mj-event-card > img { height: 100%; object-position: center; }
+}
 .mj-more-sessions { margin: 29px 0 0; color: var(--mj-muted); }
 .mj-planning { padding-block: clamp(46px, 7vw, 88px); max-width: 840px; }
 .mj-planning dl { margin: 22px 0; border-top: 1px solid var(--mj-line); }
@@ -125,6 +134,8 @@ a:focus-visible, button:focus-visible { outline: 3px solid #a85575; outline-offs
 .mj-extras { margin-top: 30px; padding: clamp(18px, 4vw, 38px); }
 .mj-extras h2 { margin-bottom: .35em; }
 .mj-extras ul:last-child { margin-bottom: 0; }
+.mj-pricing-faq { margin-block: clamp(40px, 6vw, 72px) 0; text-wrap: pretty; }
+.mj-pricing-faq p:last-child { margin-bottom: 0; }
 .mj-quote-layout { display: grid; grid-template-columns: minmax(0, 2.05fr) minmax(230px, 1fr); align-items: start; gap: clamp(18px, 4vw, 48px); }
 .mj-quote-form { overflow: hidden; }
 .mj-form-fallback { margin: 0; padding: 14px 18px; background: var(--mj-rose); text-align: center; font-size: .82rem; font-weight: 600; color: var(--mj-plum); }

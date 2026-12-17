@@ -183,6 +183,100 @@ test('Fillout loads only when its original embed is still on the page',()=>{
   }
 });
 
+test('Orchid leads the package cards and links to a preselected couples quote',()=>{
+  for (const page of ['index.html','packages.html']) {
+    const card=read(page).match(/<article class="mj-session-card"[\s\S]*?<\/article>/)[0];
+    assert.match(card,/>Orchid<.*Starting at \$200.*href="quote.html#couples"/s);
+    assert.match(read(page),/class="mj-session-card mj-featured"[^>]*>.*Most Popular.*>Peony</s);
+  }
+  const listeners={},events=[];
+  const pane={
+    setAttribute(){},addEventListener:(type,fn)=>listeners[type]=fn,
+    querySelectorAll:()=>[],querySelector:()=>null
+  };
+  const window={mjQuotes:{enabled:true,endpoint:'https://script.google.com/macros/s/test/exec'},
+    crypto:{randomUUID},scrollTo(){},fbq:(_,name)=>events.push(name)};
+  vm.runInNewContext(read('quote-form.js'),{
+    window,performance,location:new URL('https://www.malloryjanephotography.com/quote.html?utm_source=meta#couples'),
+    document:{createElement:()=>pane,querySelector:()=>({}),getElementById:()=>({replaceChildren(){}})}
+  });
+  assert.match(pane.innerHTML,/<h2>Orchid<\/h2>.*Couples, engagements &amp; proposals.*start at \$200.*name="people"/s);
+  assert.deepEqual(events,[]);
+  const target={name:'when',value:'January',setCustomValidity(){}};
+  listeners.input({target});
+  listeners.input({target});
+  assert.deepEqual(events,['QuoteFormStarted']);
+});
+
+test('package cards, booking and quote pricing agree on fixed prices and photo minimums',()=>{
+  const prices=['Starting at $200','$150','$200','$250','$350','$150'];
+  const all=[...prices,'By quote'];
+  const cards=page=>Array.from(read(page).matchAll(/<p class="mj-price">([^<]+)<\/p>/g),m=>m[1]);
+  assert.deepEqual(cards('index.html'),prices.slice(0,3));
+  assert.deepEqual(cards('packages.html'),all);
+  assert.deepEqual(Array.from(read('book.html').matchAll(/<h2>[^<]+ — ([^<]+)<\/h2>/g),m=>m[1]),all);
+
+  const listeners={};
+  const pane={setAttribute(){},addEventListener:(type,fn)=>listeners[type]=fn,
+    querySelectorAll:()=>[],querySelector:sel=>sel==='h1'?{focus(){}}:null};
+  const window={mjQuotes:{enabled:true,endpoint:'/submit',test:true},crypto:{randomUUID},scrollTo(){}};
+  vm.runInNewContext(read('quote-form.js'),{window,performance,location:new URL('http://127.0.0.1/quote.html'),
+    document:{createElement:()=>pane,querySelector:()=>({}),getElementById:()=>({replaceChildren(){}})}});
+  listeners.click({target:{closest:()=>({dataset:{rates:''}})}});
+  const rates=Array.from(pane.innerHTML.matchAll(/<\/small><\/div>\s*<strong>(.*?)<\/strong>/g),
+    m=>m[1].replace(/<[^>]+>/g,''));
+  assert.deepEqual(rates,all);
+  const photos=[20,12,25,35,50,15];
+  for(const [i,source] of [read('index.html'),read('packages.html'),read('book.html'),pane.innerHTML].entries()) {
+    assert.doesNotMatch(source,/\$575|\$199|Planned Proposal/);
+    assert.deepEqual(Array.from(source.matchAll(/(\d+)\+ edited photos/g),m=>Number(m[1])),i===0?photos.slice(0,3):photos);
+  }
+});
+
+test('Orchid never loads the proposal calendar or overwrites a scheduled booking',()=>{
+  const html=read('book.html');
+  const js=html.split('<script type="text/javascript">').at(-1).split('</script>')[0];
+  const bookings=[],storage=new Map(),calendar={replaceChildren(){}},picker={addEventListener(){},querySelectorAll:()=>[]};
+  const blurb={querySelector:()=>null},window={location:{hash:'#orchid'}};
+  let ready;
+  const context={window,localStorage:{setItem:(k,v)=>storage.set(k,v)},
+    Cal:(action,options)=>{if(action==='inline') bookings.push(options);},
+    document:{querySelector:q=>q==='#cal-inline'?calendar:picker,
+      getElementById:id=>id==='cal-inline'?calendar:blurb,addEventListener:(_,fn)=>ready=fn}};
+  vm.runInNewContext(js,context);
+  ready();
+  assert.equal(bookings.length,0);
+  assert.equal(calendar.hidden,true);
+  assert.match(blurb.innerHTML,/Starting at \$200.*quote.html#couples/s);
+  context.selectPackage('proposal');
+  assert.equal(window.location.hash,'orchid');
+  assert.match(blurb.innerHTML,/quote.html#couples/);
+  context.selectPackage('special-event');
+  assert.match(blurb.innerHTML,/By quote.*href="quote.html"/s);
+  assert.equal(bookings.length,0);
+  context.selectPackage('lily');
+  assert.equal(calendar.hidden,false);
+  assert.match(blurb.innerHTML,/Lily — \$350/);
+  assert.match(bookings[0].calLink,/90-minute-session/);
+  context.selectPackage('orchid');
+  assert.equal(bookings.length,1);
+  assert.equal(storage.get('mj_selected_package_key'),'lily');
+});
+
+test('confirmation and Meta use the same price for current and legacy proposal reservations',()=>{
+  const scripts=Array.from(read('confirmation.html').matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g),m=>m[1]);
+  for(const [label,price] of [['PLANNED PROPOSAL',575],['ORCHID PACKAGE (Proposal / Milestone)',575],
+    ['ORCHID (Couples & Engagements)',0],['PEONY PACKAGE',200]]) {
+    const payment={},events=[];
+    const context=vm.createContext({URLSearchParams,window:{location:{search:'?Package='+encodeURIComponent(label)}},
+      document:{getElementById:id=>id==='payment-copy'?payment:{}},fbq:(_,event,data)=>events.push([event,data.value])});
+    vm.runInContext(scripts.find(s=>s.includes('const pkgFromQuery')),context);
+    vm.runInContext(scripts.find(s=>s.includes('mj_schedule_fired')),context);
+    assert.deepEqual(events,[['Schedule',price]]);
+    assert.ok(payment.textContent.includes(price?'$'+price:'confirmed with you by quote'));
+  }
+});
+
 test('native receipt gates conversions, retries use the same ID, and event payloads exclude contact details',async()=>{
   const b=backend();
   const events=[],requests=[],listeners={};
@@ -212,7 +306,9 @@ test('native receipt gates conversions, retries use the same ID, and event paylo
     }
   };
   vm.runInNewContext(read('quote-form.js'),ctx);
-  listeners.click({target:{closest:()=>({dataset:{session:'0'}})}});
+  assert.match(pane.innerHTML,/>Orchid<.*>Couples<small>Engagements & proposals<\/small>.*>Family</s);
+  listeners.click({target:{closest:()=>({dataset:{session:'1'}})}});
+  assert.match(pane.innerHTML,/<h2>Family<\/h2>/);
   const submit=()=>listeners.submit({target:form,preventDefault(){}});
   await submit();
   await submit();

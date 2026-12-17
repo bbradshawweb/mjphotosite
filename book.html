@@ -80,16 +80,16 @@ src="https://www.facebook.com/tr?id=1623673111916243&ev=PageView&noscript=1"
 <main id="main" class="mj-page mj-shell mj-book-page">
   <div class="mj-page-intro">
     <h1>Book a Photography Session</h1>
-    <p>Choose a package to see available times. If you’d like to talk through your plans first, request a quote.</p>
+    <p>Choose a portrait package to see available times. For couples, proposals, events or custom requests, tell me your plans and I’ll confirm a quote.</p>
     <a class="mj-button mj-button-outline" href="quote.html">Request a Quote</a>
   </div>
-  <p class="mj-book-note">No payment is required to book. After you reserve a time, I’ll reach out to confirm the location and other details.</p>
+  <p class="mj-book-note">Every session includes a private, shareable gallery. No payment is required to reserve a time. I’ll reach out to confirm the location and other details.</p>
   <div class="mj-package-picker" role="group" aria-label="Photography packages">
+      <button type="button" data-package="orchid" aria-pressed="false">Orchid · Couples &amp; Proposals</button>
       <button type="button" data-package="carnation" aria-pressed="false">Carnation</button>
       <button type="button" data-package="peony" aria-pressed="false">Peony (Most Popular)</button>
       <button type="button" data-package="iris" aria-pressed="false">Iris</button>
       <button type="button" data-package="lily" aria-pressed="false">Lily</button>
-      <button type="button" data-package="orchid" aria-pressed="false">Orchid</button>
       <button type="button" data-package="headshots" aria-pressed="false">Headshots</button>
       <button type="button" data-package="special-event" aria-pressed="false">Special Event</button>
   </div>
@@ -150,13 +150,22 @@ src="https://www.facebook.com/tr?id=1623673111916243&ev=PageView&noscript=1"
   };
 
   const PACKAGES = {
+    orchid: {
+      label: "ORCHID (Couples & Engagements)",
+      blurbHtml: `
+        <h2>Orchid — Starting at $200</h2>
+        <p>Couples, engagements and surprise proposals • Flexible timing • <b>20+ edited photos</b></p>
+        <p>Pricing depends on group size, location, session length and planning. I’ll confirm your total before you book.</p>
+        <a class="mj-button" href="quote.html#couples">Request a Quote</a>
+      `
+    },
     carnation: {
       label: "CARNATION PACKAGE",
       calBase: CAL_EVENT.min30,
       blurbHtml: `
         <h2>Carnation — $150</h2>
-        <p><b>30 minutes</b> • 1 location • Online gallery • <b>At least 12 edited photos (often more)</b></p>
-        <p class="mj-small-note">Ideal for: couples, quick family updates, announcements</p>
+        <p><b>30 minutes</b> • 1 location • <b>12+ edited photos</b></p>
+        <p class="mj-small-note">A quick session for announcements and updated portraits.</p>
       `
     },
     peony: {
@@ -164,8 +173,8 @@ src="https://www.facebook.com/tr?id=1623673111916243&ev=PageView&noscript=1"
       calBase: CAL_EVENT.min45,
       blurbHtml: `
         <h2>Peony — $200</h2>
-        <p><b>45 minutes</b> • 1 location • Online gallery • <b>At least 20 edited photos (often more)</b></p>
-        <p class="mj-small-note">Ideal for: families with kids, couples who want more variety without a full hour</p>
+        <p><b>45 minutes</b> • 1 location • <b>25+ edited photos</b></p>
+        <p class="mj-small-note">Classic family portraits and candid moments with the kids.</p>
       `
     },
     iris: {
@@ -173,8 +182,8 @@ src="https://www.facebook.com/tr?id=1623673111916243&ev=PageView&noscript=1"
       calBase: CAL_EVENT.min60,
       blurbHtml: `
         <h2>Iris — $250</h2>
-        <p><b>60 minutes</b> • 1 location (or 2 close/walkable spots) • Online gallery • <b>At least 28 edited photos (often more)</b></p>
-        <p class="mj-small-note">Ideal for: family pictures, couples that want a mix of variety and quality</p>
+        <p><b>60 minutes</b> • Up to 2 nearby spots • <b>35+ edited photos</b></p>
+        <p class="mj-small-note">More time for individual portraits, sibling photos and different family combinations.</p>
       `
     },
     lily: {
@@ -182,17 +191,8 @@ src="https://www.facebook.com/tr?id=1623673111916243&ev=PageView&noscript=1"
       calBase: CAL_EVENT.min90,
       blurbHtml: `
         <h2>Lily — $350</h2>
-        <p><b>90 minutes</b> • 2 locations (within ~10–15 miles) • Online gallery • <b>At least 40 edited photos (often more)</b></p>
-        <p class="mj-small-note">Ideal for: those that want more personalization, variety, and keepsakes</p>
-      `
-    },
-    orchid: {
-      label: "ORCHID PACKAGE (Proposal / Milestone)",
-      calBase: CAL_EVENT.min90,
-      blurbHtml: `
-        <h2>Orchid — $575</h2>
-        <p><b>Up to 90 minutes</b> • Planning assistance • Online gallery • <b>At least 45 edited photos (often more)</b></p>
-        <p class="mj-small-note">Ideal for: proposals, anniversaries, engagements, milestone moments</p>
+        <p><b>90 minutes</b> • Up to 2 locations within 10–15 miles of each other • <b>50+ edited photos</b></p>
+        <p class="mj-small-note">For extended families and larger sessions. If you need extra time for more households, <a href="quote.html">request a custom quote</a>.</p>
       `
     },
     headshots: {
@@ -200,16 +200,15 @@ src="https://www.facebook.com/tr?id=1623673111916243&ev=PageView&noscript=1"
       calBase: CAL_EVENT.min30,
       blurbHtml: `
         <h2>Headshots — $150</h2>
-        <p><b>30 minutes</b> • Up to 2 outfits • 1 location • Online gallery • <b>At least 12 edited photos (often more)</b></p>
+        <p><b>30 minutes</b> • Up to 2 outfits • 1 location • <b>15+ edited photos</b></p>
       `
     },
     "special-event": {
       label: "SPECIAL EVENT (Dance Package) — Quote",
-      calBase: CAL_EVENT.min90,
       blurbHtml: `
-        <h2>Special Event (Dance) — Quote</h2>
-        <p><b>Default time is 90 minutes</b>, but you can reach out to me for a quote for your event.</p>
-        <p class="mj-small-note">Prices vary by party size and time.</p>
+        <h2>Dances &amp; Special Events — By quote</h2>
+        <p>Share the date, group size and coverage you have in mind for your dance, wedding or celebration.</p>
+        <a class="mj-button" href="quote.html">Request an Event Quote</a>
       `
     }
   };
@@ -243,37 +242,46 @@ src="https://www.facebook.com/tr?id=1623673111916243&ev=PageView&noscript=1"
   }
 
   function selectPackage(pkgKey) {
+    if (pkgKey === "proposal") pkgKey = "orchid";
     if (!Object.hasOwn(PACKAGES, pkgKey)) return;
     const pkg = PACKAGES[pkgKey];
 
     window.location.hash = pkgKey;
 
+    highlightSelected(pkgKey);
+
+    // Meta Pixel: track package selection
+    try {
+      if (typeof fbq === "function") {
+        fbq("trackCustom", "PackageSelected", {
+          package_key: pkgKey,
+          package_label: pkg.label
+        });
+      }
+    } catch (e) {}
+
+    const blurb = document.getElementById("packageBlurb");
+    blurb.innerHTML = pkg.blurbHtml;
+    const link = blurb.querySelector("a");
+    if (link && window.mjTaggedLink) link.href = window.mjTaggedLink(link.href);
+    const calendar = document.getElementById("cal-inline");
+    calendar.hidden = !pkg.calBase;
+    document.querySelector(".mj-book-help").hidden = !pkg.calBase;
+    if (!pkg.calBase) {
+      calendar.replaceChildren();
+      return;
+    }
+
     try {
       localStorage.setItem("mj_selected_package_key", pkgKey);
       localStorage.setItem("mj_selected_package_label", pkg.label);
     } catch (e) {}
-
-    highlightSelected(pkgKey);
-
-    // Meta Pixel: track package selection
-try {
-  if (typeof fbq === "function") {
-    fbq("trackCustom", "PackageSelected", {
-      package_key: pkgKey,
-      package_label: pkg.label
-    });
-  }
-} catch (e) {}
-
-
-    document.getElementById("packageBlurb").innerHTML = pkg.blurbHtml;
-
     renderCal(pkg.calBase, pkg.label);
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    const pkgKey = (window.location.hash || "#carnation").replace("#", "");
-    selectPackage(Object.hasOwn(PACKAGES, pkgKey) ? pkgKey : "carnation");
+    const pkgKey = window.location.hash.slice(1);
+    selectPackage(pkgKey === "proposal" || Object.hasOwn(PACKAGES, pkgKey) ? pkgKey : "carnation");
   });
 </script>
 
