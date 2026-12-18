@@ -15,6 +15,7 @@
       (insideBanner && !window.HTMLDialogElement)) return;
 
   const method = insideBanner ? 'banner' : 'direct';
+  const familyOffer = !insideBanner && new URLSearchParams(location.search).get('session')==='family';
   const start = performance.now();
   const fallback = document.getElementById('mjQuoteFallback')?.href || 'https://forms.fillout.com/t/pUmsze72DCus';
   const pane = document.createElement('div');
@@ -29,6 +30,7 @@
   function track(event) {
     if (preview) return;
     const details = {...window.mjCampaignTags, form_name:'quote', quote_method:method};
+    if (familyOffer) details.quote_offer='family_carnation';
     // A blocked or broken analytics SDK must never affect submission or retries.
     try { window.gtag?.('event',event === 'quote_submitted' ? 'generate_lead' : event,details); } catch {}
     try { window.clarity?.('event',event); } catch {}
@@ -65,7 +67,7 @@
     {name:'Dances & special events', description:'School dances, weddings & celebrations'}
   ];
   const arrow = '<span class="arrow" aria-hidden="true">→</span>';
-  const blank = () => ({step:1,session:'',method:'Email',location:'Help me choose'});
+  const blank = () => ({step:familyOffer?3:1,session:familyOffer?'Family':'',method:'Email',location:'Help me choose'});
   let state=blank();
   let ratesOpen=false;
   const session = () => sessions.find(item=>item.name===state.session) || sessions[0];
@@ -151,7 +153,32 @@
       <button class="primary" type="submit">${forward?'Continue':'Request my quote'}${arrow}</button>
     </div>${forward?'':'<p class="caption">I’ll use your contact details to follow up about your session.</p>'}`;
   }
+  function familyLanding() {
+    const offer=packages.find(item=>item.name==='Carnation');
+    return `<section class="family-offer">
+      <div class="family-photo">
+        <img src="assets/portfolio/web/portfolio-9.jpg" fetchpriority="high"
+          alt="Parents holding their children together in a golden autumn field" width="2000" height="1333">
+      </div>
+      <div class="family-copy">
+        <p class="family-kicker">Utah County · Carnation session</p>
+        <h1>Family photos <em>${offer.price}</em></h1>
+        <p class="family-includes">30 minutes · One location · 12+ edited photos</p>
+        <p>I’ll help you pick a spot and guide you through a few easy poses, with time to play in between. You’ll get a private online gallery to download and share.</p>
+        <form method="post" data-clarity-mask="true">
+          <h2>Check availability</h2>
+          ${contact()}
+          <details><summary>Add a date or group size (optional)</summary>
+            <div class="twins">${timing()}${groupSize()}</div>
+          </details>
+          <button class="primary" type="submit">Request my family quote${arrow}</button>
+          <p class="caption"><strong>No payment is due.</strong> You’re not booking yet.<br>I’ll reply with available dates.</p>
+        </form>
+      </div>
+    </section>`;
+  }
   function guided() {
+    if (familyOffer) return familyLanding();
     const step = state.step;
     if (step===1) return gallery();
     const info = step===2;
@@ -225,6 +252,7 @@
     started=true;
     track('quote_started');
     track('quote_session_selected');
+    if (familyOffer) track('quote_contact_reached');
   }
   pane.addEventListener('click',event=>{
     const button=event.target.closest('button');
@@ -248,7 +276,7 @@
   pane.addEventListener('input',event=>{
     const field=event.target;
     if(!field.name || pending) return;
-    if(state.step===2) startSession();
+    if(state.step===2 || (familyOffer && field.name!=='website')) startSession();
     state[field.name]=field.value;
     field.setCustomValidity('');
     if(field.name==='method'||field.name==='location') syncFields(pane);
@@ -260,6 +288,7 @@
     if (data.method==='Email') data.phone='';
     if (data.location!=='I have a place in mind') data.place='';
     data.form=method;
+    if (familyOffer) data.notes='Carnation family session · $150 · 30 minutes';
     data.landing=window.mjLandingPage || location.pathname;
     // Keep attribution within the endpoint's size limit even on heavily tagged links.
     const tags=Object.entries(window.mjCampaignTags || {}).slice(0,20);
@@ -332,6 +361,7 @@
       track('quote_contact_reached');
       return;
     }
+    if (familyOffer) startSession();
     const phone=form.elements.phone;
     if (!phone.disabled && !/^\d{7,15}$/.test(phone.value.replace(/[\s()+.\-]/g,''))) {
       phone.setCustomValidity('Enter a phone number with 7 to 15 digits.');
@@ -423,7 +453,9 @@
     if (!visit().dismissed) setupBanner();
   } else {
     // A direct Orchid link preselects Couples. Wait for interaction before tracking a start.
-    if (location.hash==='#couples') {
+    if (familyOffer) {
+      document.title='Utah County Family Photos | $150 | Mallory Jane Photography';
+    } else if (location.hash==='#couples') {
       state.session='Couples';
       state.step=2;
     }

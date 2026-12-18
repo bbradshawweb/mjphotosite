@@ -197,7 +197,7 @@ test('Orchid leads the package cards and links to a preselected couples quote',(
   const window={mjQuotes:{enabled:true,endpoint:'https://script.google.com/macros/s/test/exec'},
     crypto:{randomUUID},scrollTo(){},fbq:(_,name)=>events.push(name)};
   vm.runInNewContext(read('quote-form.js'),{
-    window,performance,location:new URL('https://www.malloryjanephotography.com/quote.html?utm_source=meta#couples'),
+    window,performance,URLSearchParams,location:new URL('https://www.malloryjanephotography.com/quote.html?utm_source=meta#couples'),
     document:{createElement:()=>pane,querySelector:()=>({}),getElementById:()=>({replaceChildren(){}})}
   });
   assert.match(pane.innerHTML,/<h2>Orchid<\/h2>.*Couples, engagements &amp; proposals.*start at \$200.*name="people"/s);
@@ -220,7 +220,7 @@ test('package cards, booking and quote pricing agree on fixed prices and photo m
   const pane={setAttribute(){},addEventListener:(type,fn)=>listeners[type]=fn,
     querySelectorAll:()=>[],querySelector:sel=>sel==='h1'?{focus(){}}:null};
   const window={mjQuotes:{enabled:true,endpoint:'/submit',test:true},crypto:{randomUUID},scrollTo(){}};
-  vm.runInNewContext(read('quote-form.js'),{window,performance,location:new URL('http://127.0.0.1/quote.html'),
+  vm.runInNewContext(read('quote-form.js'),{window,performance,URLSearchParams,location:new URL('http://127.0.0.1/quote.html'),
     document:{createElement:()=>pane,querySelector:()=>({}),getElementById:()=>({replaceChildren(){}})}});
   listeners.click({target:{closest:()=>({dataset:{rates:''}})}});
   const rates=Array.from(pane.innerHTML.matchAll(/<\/small><\/div>\s*<strong>(.*?)<\/strong>/g),
@@ -277,6 +277,39 @@ test('confirmation and Meta use the same price for current and legacy proposal r
   }
 });
 
+test('family landing sends one Carnation inquiry with attribution and no page-load conversion',async()=>{
+  const b=backend(), events=[], listeners={};
+  const pane={setAttribute(){},addEventListener:(type,fn)=>listeners[type]=fn,
+    querySelectorAll:()=>[],querySelector:sel=>sel==='h1'?{focus(){}}:null};
+  const window={mjQuotes:{enabled:true,endpoint:'https://script.google.com/macros/s/test/exec'},
+    mjCampaignTags:{utm_source:'fb',utm_content:'little-hands'},crypto:{randomUUID},scrollTo(){},
+    gtag:(_,name,data)=>events.push([name,data])};
+  const fields={first:'Test name',email:'family@example.com',method:'Email',website:''};
+  vm.runInNewContext(read('quote-form.js'),{
+    window,URLSearchParams,crypto:window.crypto,AbortController,setTimeout,clearTimeout,
+    performance:{now:()=>events.length?4000:0},
+    location:new URL('https://www.malloryjanephotography.com/quote.html?utm_source=fb&session=family'),
+    document:{createElement:()=>pane,querySelector:()=>({}),getElementById:()=>({replaceChildren(){}})},
+    FormData:class { *[Symbol.iterator]() {yield* Object.entries(fields);} },
+    fetch:async(_,opts)=>({ok:true,json:async()=>b.submit(JSON.parse(opts.body))})
+  });
+  assert.match(pane.innerHTML,/Family photos.*\$150.*12\+ edited photos.*name="email"/s);
+  assert.match(pane.innerHTML,/Request my family quote.*No payment is due\./s);
+  assert.doesNotMatch(pane.innerHTML,/data-session=/);
+  assert.deepEqual(events,[]);
+  for (const [name,value] of Object.entries(fields)) listeners.input({target:{name,value,setCustomValidity(){}}});
+  const form={elements:{phone:{disabled:true}},querySelector:sel=>sel==='[type=submit]'?{}:null,setAttribute(){}};
+  await listeners.submit({target:form,preventDefault(){}});
+  assert.deepEqual(events.map(e=>e[0]),['quote_started','quote_session_selected','quote_contact_reached','generate_lead']);
+  assert.ok(events.every(e=>e[1].quote_offer==='family_carnation'));
+  assert.ok(!JSON.stringify(events).includes(fields.email));
+  assert.equal(b.rows[1][3],'Family');
+  assert.match(b.rows[1][12],/Carnation/);
+  assert.equal(b.rows[1][17],'/quote.html');
+  assert.equal(b.rows[1][21],'little-hands');
+  assert.equal(b.sent.length,1);
+});
+
 test('native receipt gates conversions, retries use the same ID, and event payloads exclude contact details',async()=>{
   const b=backend();
   const events=[],requests=[],listeners={};
@@ -293,7 +326,7 @@ test('native receipt gates conversions, retries use the same ID, and event paylo
     gtag:(...args)=>events.push(args),fbq:(...args)=>events.push(args),clarity:(...args)=>events.push(args)
   };
   const ctx={
-    window:win,crypto:win.crypto,performance:{now:(()=>{let now=0;return ()=>now+=3000;})()},AbortController,setTimeout,clearTimeout,
+    window:win,URLSearchParams,crypto:win.crypto,performance:{now:(()=>{let now=0;return ()=>now+=3000;})()},AbortController,setTimeout,clearTimeout,
     location:new URL('https://www.malloryjanephotography.com/quote.html'),
     document:{createElement:tag=>tag==='div'?pane:fake(),querySelector:fake,getElementById:()=>({replaceChildren(){}})},
     FormData:class { *[Symbol.iterator]() {yield* Object.entries({...fields,method:'Email'});} },
