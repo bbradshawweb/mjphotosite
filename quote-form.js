@@ -36,7 +36,11 @@
     try { window.clarity?.('event',event); } catch {}
     const meta = {quote_started:'QuoteFormStarted',quote_submitted:'QuoteFormEnded'}[event];
     if (meta) {
-      try { window.fbq?.('trackCustom',meta,{...details,page:location.pathname}); } catch {}
+      const payload = {...details,page:location.pathname};
+      try { window.fbq?.('trackCustom',meta,payload); } catch {}
+      if (event === 'quote_submitted') {
+        try { window.fbq?.('track','Lead',payload); } catch {}
+      }
     }
   }
 

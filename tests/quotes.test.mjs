@@ -38,8 +38,8 @@ function backend() {
     getLastRow:()=>rows.length+4,getMaxRows:()=>1000,getParent:()=>({getUrl:()=>''}),getSheetId:()=>123
   };
   const ctx=vm.createContext({
-    SpreadsheetApp:{openById:()=>({getSheetByName:()=>sheet}),flush(){if(env.failFlush)throw Error();}},
-    PropertiesService:{getScriptProperties:()=>({getProperty:()=>env.live?'yes':null})},
+    SpreadsheetApp:{openById:id=>({getSheetByName:name=>id==='intake' && name==='Sheet1'?env.intake:sheet}),flush(){if(env.failFlush)throw Error();}},
+    PropertiesService:{getScriptProperties:()=>({getProperty:k=>k==='META_FAMILY_BOOK'?'intake':env.live?'yes':null})},
     LockService:{getScriptLock:()=>({waitLock(){assert.ok(!locked);locked=true;},releaseLock(){locked=false;}})},
     Utilities:{formatDate:()=> 'Jan 1'},
     ContentService:{createTextOutput:text=>({setMimeType:()=>JSON.parse(text)}),MimeType:{JSON:'json'}},
@@ -50,10 +50,74 @@ function backend() {
     }}
   });
   vm.runInContext(code,ctx);
+  vm.runInContext(read('quote-apps-script/MetaLeads.gs'),ctx);
+  env.importMeta=ctx.importMetaFamily;
   env.submit=p=>ctx.doPost({postData:{contents:JSON.stringify(p)}});
   env.retry=ctx.retryNotifications;
   return env;
 }
+
+function metaFixture(b) {
+  const headers=['id','form_id','full_name','email','when_would_you_like_to_take_family_photos?','ad_id','is_organic'];
+  const row=['l:123456789012345678','f:1901338440997175','=Sample','lead@example.com','within_2_weeks','ad:987654321012345678','false'];
+  const notes=[['']];
+  b.intake={
+    getDataRange:()=>({getDisplayValues:()=>[headers,row]}),
+    getRange:()=>({getNotes:()=>notes,setNote:v=>notes[0][0]=v})
+  };
+  return {headers,row,notes};
+}
+
+test('Meta family leads reuse the inquiry workflow without duplicate notifications',()=>{
+  const b=backend(),{notes}=metaFixture(b);
+  b.importMeta();
+  assert.equal(notes[0][0],'Imported meta:123456789012345678');
+  notes[0][0]='';
+  b.importMeta();
+  b.importMeta();
+  assert.equal(b.rows.length,2);
+  assert.equal(b.rows[1][0],'=Sample');
+  assert.equal(b.rows[1][7],'within 2 weeks');
+  assert.equal(b.rows[1][25],'987654321012345678');
+  assert.deepEqual(b.rows[1].slice(16,20),['Meta Instant Form','','meta','paid_social']);
+  assert.equal(b.sent.length,1);
+  assert.equal(b.sent[0].to,'mal.jane.photography@gmail.com');
+  assert.equal(b.sent[0].replyTo,'lead@example.com');
+});
+
+test('Meta import respects the pause switch, ignores unrelated forms and fails closed on missing data',()=>{
+  const b=backend(),{headers,row,notes}=metaFixture(b);
+  b.live=false;
+  b.importMeta();
+  b.live=true;
+  row[1]='f:1234';
+  b.importMeta();
+  row[1]='f:1901338440997175';
+  row[3]='';
+  assert.throws(()=>b.importMeta(),/incomplete/);
+  headers.shift();
+  assert.throws(()=>b.importMeta(),/headers/);
+  assert.equal(notes[0][0],'');
+  assert.equal(b.sent.length,0);
+  assert.equal(b.rows.length,1);
+});
+
+test('Meta synthetic leads are labelled and reuse the existing email retry queue',()=>{
+  const b=backend(),{row}=metaFixture(b);
+  row[2]='<test lead: dummy data for full_name>';
+  row[3]='test@meta.com';
+  row[6]='TRUE';
+  b.failMail=true;
+  b.importMeta();
+  assert.equal(b.rows[1][28],'Retry');
+  assert.deepEqual(b.rows[1].slice(18,20),['test','organic_social']);
+  b.failMail=false;
+  b.importMeta();
+  b.retry();
+  assert.equal(b.sent.length,1);
+  assert.match(b.sent[0].subject,/\[TEST\]/);
+  assert.equal(b.sent[0].replyTo,'test@meta.com');
+});
 
 test('saves once and routes all details only to Mallory with customer Reply-To',()=>{
   const b=backend(),p=fixture();
@@ -278,11 +342,12 @@ test('confirmation and Meta use the same price for current and legacy proposal r
 });
 
 test('family landing sends one Carnation inquiry with attribution and no page-load conversion',async()=>{
-  const b=backend(), events=[], listeners={};
+  const b=backend(), events=[], pixel=[], listeners={};
   const pane={setAttribute(){},addEventListener:(type,fn)=>listeners[type]=fn,
     querySelectorAll:()=>[],querySelector:sel=>sel==='h1'?{focus(){}}:null};
   const window={mjQuotes:{enabled:true,endpoint:'https://script.google.com/macros/s/test/exec'},
     mjCampaignTags:{utm_source:'fb',utm_content:'little-hands'},crypto:{randomUUID},scrollTo(){},
+    fbq:(...args)=>pixel.push(args),
     gtag:(_,name,data)=>events.push([name,data])};
   const fields={first:'Test name',email:'family@example.com',method:'Email',website:''};
   vm.runInNewContext(read('quote-form.js'),{
@@ -297,11 +362,15 @@ test('family landing sends one Carnation inquiry with attribution and no page-lo
   assert.match(pane.innerHTML,/Request my family quote.*No payment is due\./s);
   assert.doesNotMatch(pane.innerHTML,/data-session=/);
   assert.deepEqual(events,[]);
+  assert.deepEqual(pixel,[]);
   for (const [name,value] of Object.entries(fields)) listeners.input({target:{name,value,setCustomValidity(){}}});
   const form={elements:{phone:{disabled:true}},querySelector:sel=>sel==='[type=submit]'?{}:null,setAttribute(){}};
   await listeners.submit({target:form,preventDefault(){}});
   assert.deepEqual(events.map(e=>e[0]),['quote_started','quote_session_selected','quote_contact_reached','generate_lead']);
   assert.ok(events.every(e=>e[1].quote_offer==='family_carnation'));
+  assert.deepEqual(pixel.map(e=>e.slice(0,2)),[['trackCustom','QuoteFormStarted'],['trackCustom','QuoteFormEnded'],['track','Lead']]);
+  assert.equal(pixel[2][2].quote_offer,'family_carnation');
+  assert.ok(!JSON.stringify(pixel).includes(fields.email));
   assert.ok(!JSON.stringify(events).includes(fields.email));
   assert.equal(b.rows[1][3],'Family');
   assert.match(b.rows[1][12],/Carnation/);
@@ -350,16 +419,37 @@ test('native receipt gates conversions, retries use the same ID, and event paylo
   assert.equal(b.rows[1][18],'meta');
   await submit();
   assert.ok(events.some(e=>e.includes('quote_submission_failed')));
-  assert.ok(!events.some(e=>e.includes('QuoteFormEnded') || e.includes('generate_lead')));
+  assert.ok(!events.some(e=>e.includes('QuoteFormEnded') || e.includes('Lead') || e.includes('generate_lead')));
   await Promise.all([submit(),submit()]);
   assert.equal(requests.length,3);
   assert.equal(requests[0].id,requests[1].id);
   assert.equal(requests[0].id,requests[2].id);
   assert.equal(b.rows.length,2);
   assert.equal(b.sent.length,1);
-  for (const name of ['QuoteFormStarted','QuoteFormEnded','generate_lead','quote_submitted']) {
+  for (const name of ['QuoteFormStarted','QuoteFormEnded','Lead','generate_lead','quote_submitted']) {
     assert.equal(events.filter(e=>e.includes(name)).length,1,name);
   }
   assert.ok(events.some(e=>e[2]?.utm_source==='meta'));
+  assert.deepEqual(events.find(e=>e[1]==='Lead'),['track','Lead',events.find(e=>e[1]==='QuoteFormEnded')[2]]);
+  assert.ok(!JSON.stringify(events).includes(requests[0].id));
   for(const key of ['email','phone','first','notes']) assert.ok(!JSON.stringify(events).includes(fields[key]));
+});
+
+test('embedded quotes report one standard Lead per verified submission and none for external clicks',()=>{
+  const events=[], handlers={};
+  const frame={src:'https://embed.fillout.com/t/test?fillout-embed-id=123',contentWindow:{}};
+  const embed={dataset:{filloutId:'test'},querySelector:()=>frame};
+  const listen=(type,fn)=>handlers[type]=fn;
+  const document={getElementById:id=>id==='mjQuoteForm'?embed:{addEventListener:listen},createElement:()=>({}),head:{append(){}}};
+  const window={location:{pathname:'/quote.html'},addEventListener:listen,fbq:(...args)=>events.push(args)};
+  vm.runInNewContext(read('quote-analytics.js'),{document,window,URL});
+  const msg={origin:'https://embed.fillout.com',source:frame.contentWindow,
+    data:{type:'form_submit',embedId:'123',submissionUuid:'private-id',email:'private@example.com'}};
+  handlers.click();
+  handlers.message({...msg,source:{}});
+  assert.deepEqual(events.map(e=>e[1]),['QuoteFormStarted']);
+  handlers.message(msg);
+  handlers.message(msg);
+  assert.deepEqual(events.map(e=>e.slice(0,2)),[['trackCustom','QuoteFormStarted'],['trackCustom','QuoteFormEnded'],['track','Lead']]);
+  assert.ok(!JSON.stringify(events).includes('private'));
 });

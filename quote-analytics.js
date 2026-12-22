@@ -51,7 +51,9 @@
     // Answers and submission IDs stay with Fillout.
     window.gtag?.('event', 'generate_lead', {...campaign, form_name: 'quote'});
     window.clarity?.('event', 'quote_submitted');
-    window.fbq?.('trackCustom', 'QuoteFormEnded', {...campaign, page: window.location.pathname});
+    const payload = {...campaign, page: window.location.pathname, form_name:'quote', quote_method:'embedded'};
+    try { window.fbq?.('trackCustom', 'QuoteFormEnded', payload); } catch {}
+    try { window.fbq?.('track', 'Lead', payload); } catch {}
   });
 
   fallback.addEventListener('click', () => {
