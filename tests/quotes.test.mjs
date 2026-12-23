@@ -217,6 +217,15 @@ test('landing path and tagged links survive navigation without exporting click I
   assert.equal(next.mjCampaignTags.ad_id,'10');
   assert.ok(!('fbclid' in next.mjCampaignTags));
   assert.match(next.mjTaggedLink('/'),/fbclid=test/);
+  assert.equal(page('/utah-county-family-photographer.html').mjEntryGuide,undefined);
+  memory.clear();
+  const guide='/utah-county-photo-locations.html';
+  page(guide);
+  page('/utah-county-engagement-photographer.html');
+  const organic=page('/quote.html#couples');
+  assert.equal(organic.mjEntryGuide,guide);
+  assert.equal(organic.mjLandingPage,'/quote.html');
+  assert.equal(organic.mjCampaignTags,undefined);
 });
 
 test('an absent deployment leaves Fillout in place and the native banner off',()=>{
@@ -347,6 +356,7 @@ test('family landing sends one Carnation inquiry with attribution and no page-lo
     querySelectorAll:()=>[],querySelector:sel=>sel==='h1'?{focus(){}}:null};
   const window={mjQuotes:{enabled:true,endpoint:'https://script.google.com/macros/s/test/exec'},
     mjCampaignTags:{utm_source:'fb',utm_content:'little-hands'},crypto:{randomUUID},scrollTo(){},
+    mjEntryGuide:'/utah-county-family-photographer.html',
     fbq:(...args)=>pixel.push(args),
     gtag:(_,name,data)=>events.push([name,data])};
   const fields={first:'Test name',email:'family@example.com',method:'Email',website:''};
@@ -376,6 +386,9 @@ test('family landing sends one Carnation inquiry with attribution and no page-lo
   assert.match(b.rows[1][12],/Carnation/);
   assert.equal(b.rows[1][17],'/quote.html');
   assert.equal(b.rows[1][21],'little-hands');
+  assert.match(b.rows[1][27],/utm_entry_guide.*utah-county-family-photographer/);
+  assert.equal(events.at(-1)[1].entry_guide,window.mjEntryGuide);
+  assert.ok(!JSON.stringify(events).includes('utm_entry_guide'));
   assert.equal(b.sent.length,1);
 });
 

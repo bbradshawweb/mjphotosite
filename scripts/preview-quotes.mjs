@@ -24,7 +24,7 @@ const server=http.createServer(async(req,res)=>{
       res.setHeader('Content-Type','application/json');
       res.end(JSON.stringify({ok:payload.test===true,test:true,id:payload.id}));return;
     }
-    if(!/^(?:index\.html|packages\.html|book\.html|quote\.html|privacy\.html|preview-book\.js|(?:quote-(?:form|analytics|config)|campaign-attribution|home-carousel)\.js|(?:site|quote)\.css|assets\/(?:brand|portfolio\/web)\/[\w.-]+\.(?:jpg|png))$/.test(path)) throw Error();
+    if(!/^(?:index\.html|packages\.html|book\.html|quote\.html|privacy\.html|utah-county-(?:(?:family|engagement)-photographer|photo-locations)\.html|preview-book\.js|(?:quote-(?:form|analytics|config)|campaign-attribution|home-carousel)\.js|(?:site|quote|guides)\.css|assets\/(?:brand|portfolio\/web)\/[\w.-]+\.(?:jpg|png))$/.test(path)) throw Error();
     const ext=extname(path);
     res.setHeader('Content-Type',types[ext]+(ext==='.jpg'||ext==='.png'?'':'; charset=utf-8'));
     // Exercise the real picker without loading Cal, storing a booking or reserving a slot.

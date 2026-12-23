@@ -31,6 +31,7 @@
   {
     "@context": "https://schema.org",
     "@type": "Organization",
+    "@id": "https://www.malloryjanephotography.com/#business",
     "areaServed": [
       {"@type": "City", "name": "Orem, Utah"},
       {"@type": "AdministrativeArea", "name": "Utah County"}
@@ -47,7 +48,7 @@
 <link rel="icon" type="image/png" href="/assets/brand/favicon.png">
 <link rel="apple-touch-icon" href="/assets/brand/favicon.png">
 
-  <link rel="stylesheet" href="/site.css?v=design5">
+  <link rel="stylesheet" href="/site.css?v=design7">
 
   <!-- META PIXEL FOR TRACKING AND INTEGRATION-->
 <script>
@@ -86,12 +87,12 @@ fbq('track', 'PageView');
 <!-- End Clarity Tag-->
 
   <link rel="stylesheet" href="quote.css?v=3">
-  <script defer src="campaign-attribution.js?v=2"></script>
+  <script defer src="campaign-attribution.js?v=3"></script>
   <script defer src="quote-config.js?v=2"></script>
-  <script defer src="quote-form.js?v=8"></script>
+  <script defer src="quote-form.js?v=9"></script>
 </head>
 <body>
-<noscript><img height="1" width="1" style="display:none"
+<noscript><img alt="" height="1" width="1" style="display:none"
 src="https://www.facebook.com/tr?id=1623673111916243&ev=PageView&noscript=1"
 /></noscript>
 <a class="mj-skip" href="#main">Skip to content</a>
@@ -169,7 +170,7 @@ src="https://www.facebook.com/tr?id=1623673111916243&ev=PageView&noscript=1"
     <img src="assets/portfolio/web/mallory.jpg" width="491" height="760" alt="Mallory Jane, photographer" loading="lazy" decoding="async">
     <div>
       <h2 id="about-heading">Hi, I’m Mallory.</h2>
-      <p>I grew up in American Fork and have been photographing people since 2016. I work with families, couples, and people celebrating milestones around Orem and nearby Utah County.</p>
+      <p>I grew up in American Fork and have been photographing people since 2016. I work with families, couples, and people celebrating milestones in Orem and across Utah County.</p>
       <p>I’ll help you choose a spot, talk through outfits, and plan a session that feels like you. If you already have a location in mind, include it in your quote request.</p>
       <div class="mj-actions"><a class="mj-button" href="quote.html">Request a Quote</a> <a class="mj-button mj-button-outline" href="packages.html">View Packages</a></div>
     </div>
@@ -178,7 +179,7 @@ src="https://www.facebook.com/tr?id=1623673111916243&ev=PageView&noscript=1"
   <section class="mj-tinted" aria-labelledby="sessions-heading">
     <div class="mj-shell">
       <div class="mj-section-heading">
-        <div><h2 id="sessions-heading">Find your session</h2><p>Explore engagement portraits, quick family updates, and longer sessions.</p></div>
+        <div><h2 id="sessions-heading">Find your session</h2><p>Plan your <a href="utah-county-family-photographer.html">family photos</a> or <a href="utah-county-engagement-photographer.html">engagement session</a>.</p></div>
         <a class="mj-text-link" href="packages.html">See all packages <span aria-hidden="true">→</span></a>
       </div>
       <div class="mj-session-grid">
@@ -221,12 +222,23 @@ src="https://www.facebook.com/tr?id=1623673111916243&ev=PageView&noscript=1"
     </div>
   </section>
 
-  <section class="mj-shell mj-planning" aria-labelledby="planning-heading">
+  <section class="mj-shell mj-planning" id="planning" aria-labelledby="planning-heading">
     <h2 id="planning-heading">Planning your photos</h2>
     <dl>
       <div><dt>What’s included?</dt><dd>Every session includes high-resolution edited photos and a private online gallery you can share. Compare the photo counts and session lengths on the <a href="packages.html">packages page</a>.</dd></div>
-      <div><dt>How do I choose a location?</dt><dd>Share a spot you love, or tell me the look you have in mind. I can suggest a few of my favorite places for photos around Utah County.</dd></div>
-      <div><dt>What should I include in my quote request?</dt><dd>Tell me the type of session, how many people are coming, and any dates or locations you’re considering.</dd></div>
+      <div>
+        <dt>Which family photography package should I choose?</dt>
+        <dd>For a quick portrait of everyone together, I’d pick Carnation. If the kids need time to warm up, Peony gives us a little longer to play. <a href="utah-county-family-photographer.html#options">Compare all four family sessions</a>.</dd>
+      </div>
+      <div>
+        <dt>Where are the best places to take pictures in Utah County?</dt>
+        <dd>For mountain views, try Tibble Fork Reservoir. For a shady walk with the kids, I’d pick South Fork Canyon. Explore <a href="utah-county-photo-locations.html">six local photo spots</a> or tell me about a place that’s special to you.</dd>
+      </div>
+      <div>
+        <dt>Can you photograph a surprise proposal?</dt>
+        <dd>Yes! We’ll pick a spot, agree on a signal and have a backup plan if the spot is busy. Here’s <a href="utah-county-engagement-photographer.html#proposal">how we’ll keep it a surprise</a>.</dd>
+      </div>
+      <div id="quote-tips"><dt>What should I include in my quote request?</dt><dd>Tell me the type of session, how many people are coming, and any dates or locations you’re considering.</dd></div>
       <div><dt>Is pricing flexible?</dt><dd>Of course! Every moment is different. Tell me what you have in mind and what you’d like to spend, and I’ll help you find a session that fits.</dd></div>
     </dl>
     <a class="mj-button" href="quote.html">Request a Quote</a>
@@ -234,13 +246,24 @@ src="https://www.facebook.com/tr?id=1623673111916243&ev=PageView&noscript=1"
 </main>
 
 <!-- CONTACT FOOTER -->
-<footer class="mj-footer">
+<footer class="mj-footer" id="footer">
   <div class="mj-shell mj-footer-inner">
     <div><a class="mj-wordmark" href="/"><span>Mallory Jane</span><small>Photography</small></a></div>
-    <nav aria-label="Footer navigation">
-      <a href="packages.html">Packages</a>
-      <a href="book.html">Book</a>
-      <a href="quote.html">Request a Quote</a>
+    <nav aria-labelledby="footer-photography">
+      <h2 id="footer-photography">Photography</h2>
+      <a href="utah-county-family-photographer.html">Family photography</a>
+      <a href="utah-county-engagement-photographer.html">Engagement photography</a>
+      <a href="packages.html">Packages &amp; pricing</a>
+      <a href="book.html">Book a session</a>
+      <a href="quote.html">Request a quote</a>
+    </nav>
+    <nav aria-labelledby="footer-planning">
+      <h2 id="footer-planning">Planning your session</h2>
+      <a href="utah-county-photo-locations.html">Where should we take photos?</a>
+      <a href="utah-county-family-photographer.html#options">How much time do we need?</a>
+      <a href="utah-county-engagement-photographer.html#proposal">How do I plan a surprise proposal?</a>
+      <a href="utah-county-engagement-photographer.html#outfits">What should we wear for engagements?</a>
+      <a href="/#quote-tips">What goes in a quote request?</a>
     </nav>
     <div class="mj-footer-contact">
       <a href="mailto:mal.jane.photography@gmail.com">mal.jane.photography@gmail.com</a>

@@ -112,6 +112,17 @@ a:focus-visible, button:focus-visible { outline: 3px solid #a85575; outline-offs
 .mj-session-copy .mj-price { margin: 0 0 .35em; font-weight: 700; font-size: 1.12rem; color: var(--mj-plum); }
 .mj-session-details { font-size: .83rem; font-weight: 600; line-height: 1.55; text-wrap: pretty; }
 .mj-session-copy .mj-button { margin-top: auto; }
+.mj-session-link {
+  display: inline-block;
+  margin: auto 0 14px;
+  padding-block: 6px;
+  color: var(--mj-plum);
+  font-size: .84rem;
+  font-weight: 600;
+  text-decoration-color: #bc99aa;
+}
+.mj-session-link + .mj-button { margin-top: 0; }
+.mj-session-link:hover, .mj-planning a:hover { text-decoration-color: currentColor; }
 .mj-featured { position: relative; border-color: var(--mj-plum); box-shadow: 0 8px 22px #542d4612; }
 .mj-session-badge { position: absolute; top: 14px; left: 14px; background: var(--mj-plum); color: white; font-size: .75rem; font-weight: 600; padding: .32rem .8rem; border-radius: 99px; }
 .mj-event-card { grid-column: 1 / -1; }
@@ -126,6 +137,8 @@ a:focus-visible, button:focus-visible { outline: 3px solid #a85575; outline-offs
 .mj-planning dl div { padding: 16px 0; border-bottom: 1px solid var(--mj-line); }
 .mj-planning dt { font-weight: 700; }
 .mj-planning dd { margin: 3px 0 0; }
+.mj-planning dd a { color: var(--mj-plum); font-weight: 600; text-decoration-color: #bc99aa; }
+.mj-planning [id], .guide [id], .mj-session-card[id] { scroll-margin-top: 24px; }
 
 .mj-page { padding-block: clamp(34px, 6vw, 84px); }
 .mj-page-intro { max-width: 820px; margin: 0 auto clamp(28px, 5vw, 57px); text-align: center; }
@@ -170,18 +183,40 @@ a:focus-visible, button:focus-visible { outline: 3px solid #a85575; outline-offs
 .mj-payment { margin-block: 25px; background: var(--mj-rose); border-radius: 10px; }
 
 .mj-footer { background: var(--mj-plum-dark); color: #fff9f5; }
-.mj-footer-inner { padding-block: 36px; align-items: start; }
-.mj-footer nav { display: flex; flex-wrap: wrap; gap: 6px 17px; }
+.mj-footer-inner {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.6fr auto;
+  align-items: start;
+  gap: 28px;
+  padding-block: clamp(36px, 5vw, 64px);
+}
+.mj-footer nav { display: flex; flex-direction: column; align-items: start; }
+.mj-footer h2 { margin-bottom: 12px; font-size: 1.3rem; letter-spacing: -.015em; }
 .mj-footer a { color: inherit; }
-.mj-footer nav a, .mj-footer-contact > a { font-size: .8rem; overflow-wrap: anywhere; }
+.mj-footer nav a, .mj-footer-contact > a {
+  display: inline-block;
+  padding-block: 6px;
+  color: #f1dfe8;
+  font-size: .83rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+.mj-footer nav a:hover, .mj-footer-contact > a:hover { color: white; text-decoration: underline; }
+.mj-footer a:focus-visible { outline-color: var(--mj-rose); }
 .mj-social { display: flex; gap: 10px; margin-top: 12px; }
 .mj-social a { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid #ffffff65; border-radius: 50%; }
 .mj-social a:hover { background: #ffffff26; }
 .mj-social svg { width: 18px; height: 18px; fill: #fff; }
 
+@media (max-width: 1050px) {
+  .mj-footer-inner { grid-template-columns: 1fr 1.25fr; }
+  .mj-footer nav { grid-row: 2; }
+  .mj-footer-contact { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .mj-footer .mj-social { margin: 0; }
+}
 @media (max-width: 850px) {
   .mj-session-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .mj-footer-inner { flex-wrap: wrap; }
 }
 @media (max-width: 620px) {
   .mj-header-inner { flex-direction: column; gap: 13px; padding-block: 17px 13px; }
@@ -197,7 +232,12 @@ a:focus-visible, button:focus-visible { outline: 3px solid #a85575; outline-offs
   .mj-payment-options { grid-template-columns: minmax(0, 1fr); }
   .mj-about img { max-width: 320px; aspect-ratio: 5 / 4; }
   .mj-section-heading { align-items: start; flex-direction: column; }
-  .mj-footer-inner { flex-direction: column; }
+  .mj-footer-inner { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .mj-footer nav { grid-row: auto; }
+  .mj-footer h2 { margin-bottom: 6px; }
+  .mj-footer nav, .mj-footer-contact { border-top: 1px solid #ffffff36; padding-top: 20px; }
+  .mj-footer nav a { padding-block: 9px; font-size: .88rem; }
+  .mj-footer-contact { flex-direction: column; align-items: start; }
 }
 @media (prefers-reduced-motion: reduce) {
   .mj-slide { transition: none; }

@@ -30,6 +30,7 @@
   function track(event) {
     if (preview) return;
     const details = {...window.mjCampaignTags, form_name:'quote', quote_method:method};
+    if (window.mjEntryGuide) details.entry_guide=window.mjEntryGuide;
     if (familyOffer) details.quote_offer='family_carnation';
     // A blocked or broken analytics SDK must never affect submission or retries.
     try { window.gtag?.('event',event === 'quote_submitted' ? 'generate_lead' : event,details); } catch {}
@@ -295,7 +296,9 @@
     if (familyOffer) data.notes='Carnation family session · $150 · 30 minutes';
     data.landing=window.mjLandingPage || location.pathname;
     // Keep attribution within the endpoint's size limit even on heavily tagged links.
-    const tags=Object.entries(window.mjCampaignTags || {}).slice(0,20);
+    // The live Sheet accepts custom utm_* fields. Keep this internal field out of URLs and GA acquisition data.
+    const entry=window.mjEntryGuide ? {utm_entry_guide:window.mjEntryGuide} : {};
+    const tags=Object.entries({...entry,...window.mjCampaignTags}).slice(0,20);
     while (JSON.stringify(tags).length>8000) tags.pop();
     data.tags=Object.fromEntries(tags);
     data.test=preview;
