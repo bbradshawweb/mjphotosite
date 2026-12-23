@@ -24,7 +24,7 @@ test('sitemap lists canonical public pages and excludes private and transactiona
     assert.doesNotMatch(url, /[?#]|gallery\.html|confirmation\.html/);
     const html = read(url.slice(base.length) || 'index.html');
     assert.ok(html.includes('<link rel="canonical" href="' + url + '">'), url);
-    assert.doesNotMatch(html, /noindex/i);
+    assert.doesNotMatch(html, /<meta\b[^>]*\b(?:noindex|nosnippet|max-snippet:\s*0)\b/i, url);
   }
 });
 
@@ -53,6 +53,32 @@ test('each guide is linked, crawlable and has valid local assets and destination
   assert.equal(descriptions.size, guides.length);
   assert.ok(read(guides[0]).includes('href="quote.html?session=family"'));
   assert.ok(read(guides[1]).includes('href="quote.html#couples"'));
+});
+
+test('family guide and search description agree with the published package details', () => {
+  const family = read(guides[0]);
+  const packages = read('packages.html');
+  const summary = family.split('id="guide-options">')[1].split('</p>')[0];
+  const description = family.match(/name="description" content="([^"]+)"/)[1];
+  const schema = JSON.parse(family.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
+  assert.equal(schema.description, description);
+  assert.ok(family.includes('property="og:description" content="' + description + '"'));
+  const prices = [];
+  for (const id of ['carnation', 'peony', 'iris', 'lily']) {
+    const card = packages.split('id="' + id + '">')[1].split('</article>')[0];
+    const price = card.match(/class="mj-price">\$(\d+)/)[1];
+    const minutes = card.match(/\d+ minutes/)[0];
+    const count = card.match(/(\d+\+) edited photos/)[1];
+    const option = family.split('href="packages.html#' + id + '">')[1].split('</dd>')[0];
+    assert.equal(option.match(/\$(\d+)/)[1], price, id);
+    assert.equal(option.match(/\d+ minutes/)[0], minutes, id);
+    assert.equal(option.match(/(\d+\+) photos/)[1], count, id);
+    prices.push({ price: Number(price), minutes });
+  }
+  prices.sort((a, b) => a.price - b.price);
+  const endpoint = item => '$' + item.price + ' for ' + item.minutes;
+  const range = endpoint(prices[0]) + ' to ' + endpoint(prices.at(-1));
+  for (const text of [summary, description]) assert.ok(text.includes(range), range);
 });
 
 test('shared footers, homepage questions and package cards lead to the planning guides', () => {
