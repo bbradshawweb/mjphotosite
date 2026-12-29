@@ -28,6 +28,16 @@ test('sitemap lists canonical public pages and excludes private and transactiona
   }
 });
 
+test('homepage links use the canonical root, including the rendered quote form', () => {
+  for (const file of ['index.html', 'packages.html', 'book.html', 'quote.html', 'privacy.html',
+    'confirmation.html', 'gallery.html', 'quote-form.js', ...guides]) {
+    for (const [, href] of read(file).matchAll(/<a\b[^>]*\bhref=["']([^"']+)["']/gi)) {
+      const url = new URL(href, base);
+      if (url.origin === new URL(base).origin) assert.notEqual(url.pathname, '/index.html', file);
+    }
+  }
+});
+
 test('each guide is linked, crawlable and has valid local assets and destinations', () => {
   const titles = new Set(), descriptions = new Set();
   for (const page of guides) {

@@ -229,7 +229,7 @@
   function render(moveFocus=true) {
     const content=ratesOpen ? rateList() : state.done ? result() : guided();
     pane.innerHTML=`<header>
-      <a class="brand" href="index.html" aria-label="Mallory Jane Photography home">
+      <a class="brand" href="/" aria-label="Mallory Jane Photography home">
         <img alt="" src="${images.logo}"><div>Mallory Jane<small>Photography</small></div>
       </a>
       <button class="pricing" data-rates>${ratesOpen?'Back to quote':'See pricing'}</button>
