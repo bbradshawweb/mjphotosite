@@ -84,6 +84,11 @@ a:focus-visible, button:focus-visible { outline: 3px solid #a85575; outline-offs
 .mj-hero :focus-visible, .mj-footer :focus-visible { outline-color: #f3d5e0; }
 
 .mj-service-area {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 24px;
+  text-wrap: balance;
   margin: 0;
   padding: 21px 18px;
   background: var(--mj-rose);
@@ -91,6 +96,24 @@ a:focus-visible, button:focus-visible { outline: 3px solid #a85575; outline-offs
   text-align: center;
   font-weight: 600;
 }
+.mj-delivery {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  text-wrap: balance;
+  color: var(--mj-plum);
+  font-weight: 600;
+}
+.mj-delivery::before {
+  content: "";
+  flex: none;
+  width: 18px;
+  height: 18px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23542d46' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='M12 6.5V12l3.5 2'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.mj-service-area .mj-delivery { border-left: 1px solid #c9afb9; padding-left: 24px; }
+.mj-page-intro p.mj-delivery { color: var(--mj-plum); margin-block: 0 20px; }
 .mj-about { display: grid; grid-template-columns: minmax(230px, .76fr) 1fr; align-items: center; gap: clamp(32px, 9vw, 130px); padding-block: clamp(50px, 8vw, 112px); max-width: 990px; }
 .mj-about img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 43%; border-radius: 14px 14px 14px 56px; }
 .mj-about h2, .mj-section-heading h2, .mj-planning h2 { margin-bottom: .35em; }
@@ -216,6 +239,8 @@ a:focus-visible, button:focus-visible { outline: 3px solid #a85575; outline-offs
   .mj-footer .mj-social { margin: 0; }
 }
 @media (max-width: 850px) {
+  .mj-service-area { flex-direction: column; }
+  .mj-service-area .mj-delivery { border: 0; padding: 0; }
   .mj-session-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 620px) {

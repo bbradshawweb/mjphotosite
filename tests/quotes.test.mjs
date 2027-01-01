@@ -306,6 +306,18 @@ test('package cards, booking and quote pricing agree on fixed prices and photo m
   }
 });
 
+test('portrait delivery is an estimate, distinct from rush and special event coverage',()=>{
+  for(const page of ['index.html','packages.html','book.html','utah-county-family-photographer.html',
+    'utah-county-engagement-photographer.html']){
+    const copy=read(page).split('<main')[1].split('</main>')[0];
+    assert.match(copy,/in as little as 4 days/i,page);
+    assert.doesNotMatch(copy,/within (4|7) days/i,page);
+  }
+  const packages=read('packages.html');
+  assert.match(packages,/3-day rush delivery.*\$75/i);
+  assert.doesNotMatch(packages.split('id="events">')[1].split('</article>')[0],/4 days/);
+});
+
 test('Orchid never loads the proposal calendar or overwrites a scheduled booking',()=>{
   const html=read('book.html');
   const js=html.split('<script type="text/javascript">').at(-1).split('</script>')[0];
@@ -369,6 +381,7 @@ test('family landing sends one Carnation inquiry with attribution and no page-lo
     fetch:async(_,opts)=>({ok:true,json:async()=>b.submit(JSON.parse(opts.body))})
   });
   assert.match(pane.innerHTML,/Family photos.*\$150.*12\+ edited photos.*name="email"/s);
+  assert.match(pane.innerHTML,/in as little as 4 days/);
   assert.match(pane.innerHTML,/Request my family quote.*No payment is due\./s);
   assert.doesNotMatch(pane.innerHTML,/data-session=/);
   assert.deepEqual(events,[]);

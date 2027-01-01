@@ -113,7 +113,7 @@
         <div><strong>${item.name}</strong><small>${item.description}</small></div>
         <strong>${item.starting ? '<span>Starting at</span> ' : ''}${item.price || 'By quote'}</strong>
       </div>`).join('')}
-      <p>Orchid pricing depends on group size, location, session length and planning. I’ll confirm your total before you book.</p>
+      <p>Portrait galleries can be ready in as little as 4 days. Orchid pricing depends on group size, location, session length and planning. I’ll confirm your total before you book.</p>
     </section>`;
   }
   function dropdown(label,key,options,placeholder='') {
@@ -169,7 +169,7 @@
         <p class="family-kicker">Utah County · Carnation session</p>
         <h1>Family photos <em>${offer.price}</em></h1>
         <p class="family-includes">30 minutes · One location · 12+ edited photos</p>
-        <p>I’ll help you pick a spot and guide you through a few easy poses, with time to play in between. You’ll get a private online gallery to download and share.</p>
+        <p>I’ll help you pick a spot and guide you through a few easy poses, with time to play in between. Your private gallery can be ready to download and share in as little as 4 days.</p>
         <form method="post" data-clarity-mask="true">
           <h2>Check availability</h2>
           ${contact()}
@@ -189,8 +189,10 @@
     const info = step===2;
     const selected = session();
     const hint = selected.name==='Couples'
-      ? 'Orchid sessions for couples, engagements and proposals start at $200 for 20+ edited photos. Your quote depends on group size, location, session length and planning.'
-      : 'It’s fine if you’re still figuring out the details.';
+      ? 'Orchid sessions start at $200 for 20+ edited photos. Your gallery can be ready in as little as 4 days. Your quote depends on group size, location, session length and planning.'
+      : ['Family','Headshots'].includes(selected.name)
+        ? 'Your edited gallery can be ready in as little as 4 days. If you have a deadline, let me know below.'
+        : 'It’s fine if you’re still figuring out the details.';
     return `<section class="builder">
       <figure class="portrait">${cover(selected)}<figcaption>
         <h2>${selected.packageName || selected.name}</h2>
